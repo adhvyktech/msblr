@@ -1,3 +1,4 @@
+import { setMemberView } from '@/lib/viewMode';
 import { useCallback, useEffect, useRef, useState, type ClipboardEvent, type KeyboardEvent } from 'react';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, Clock, Info, ShieldAlert, UserPlus } from 'lucide-react';
@@ -66,6 +67,7 @@ export default function Login() {
     setProblem(null);
     try {
       await verifyOtp(mobile, code, trust);
+      setMemberView(false); // fresh login: staff land on their admin dashboard
       nav(next, { replace: true });
     } catch (e) {
       setProblem(fail(e));

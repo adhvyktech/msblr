@@ -1,4 +1,6 @@
 import type { ReactNode } from 'react';
+import { Navigate } from 'react-router-dom';
+import { wantsMemberView } from '@/lib/viewMode';
 import { useAuth } from '@/lib/auth';
 import { Spinner } from '@/components/ui/States';
 import { MemberLayout } from '@/components/layout/MemberLayout';
@@ -16,8 +18,13 @@ export function RootLayout() {
   return status === 'authed' ? <MemberLayout /> : <PublicLayout />;
 }
 
-/** "/" content: member home when signed in, public landing page otherwise. */
+/**
+ * "/" content: public landing when signed out; staff go to their admin dashboard
+ * (unless they chose the member app in this tab); everyone else gets the member home.
+ */
 export function RootIndex({ member }: { member: ReactNode }) {
-  const { status } = useAuth();
-  return status === 'authed' ? <>{member}</> : <Landing />;
+  const { status, isStaff } = useAuth();
+  if (status !== 'authed') return <Landing />;
+  if (isStaff && !wantsMemberView()) return <Navigate to="/admin" replace />;
+  return <>{member}</>;
 }

@@ -1,3 +1,4 @@
+import { setMemberView } from '@/lib/viewMode';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
@@ -80,9 +81,9 @@ export function AvatarMenu({ inAdmin = false }: { inAdmin?: boolean }) {
             <p className="truncate text-sm text-muted">{me?.family?.membershipNo ?? me?.user.mobile}</p>
           </div>
           <Link role="menuitem" to="/me" className={item} onClick={() => setOpen(false)}><User size={18} aria-hidden />{t('menu.profile')}</Link>
-          {isStaff && !inAdmin ? <Link role="menuitem" to="/admin" className={item} onClick={() => setOpen(false)}><LayoutDashboard size={18} aria-hidden />{t('menu.adminPanel')}</Link> : null}
-          {inAdmin ? <Link role="menuitem" to="/" className={item} onClick={() => setOpen(false)}><Smartphone size={18} aria-hidden />{t('menu.memberApp')}</Link> : null}
-          <button role="menuitem" type="button" className={cn(item, 'text-danger')} onClick={async () => { setOpen(false); await logout(); nav('/login', { replace: true }); }}>
+          {isStaff && !inAdmin ? <Link role="menuitem" to="/admin" className={item} onClick={() => { setMemberView(false); setOpen(false); }}><LayoutDashboard size={18} aria-hidden />{t('menu.adminPanel')}</Link> : null}
+          {inAdmin ? <Link role="menuitem" to="/" className={item} onClick={() => { setMemberView(true); setOpen(false); }}><Smartphone size={18} aria-hidden />{t('menu.memberApp')}</Link> : null}
+          <button role="menuitem" type="button" className={cn(item, 'text-danger')} onClick={async () => { setOpen(false); setMemberView(false); await logout(); nav('/login', { replace: true }); }}>
             <LogOut size={18} aria-hidden />{t('actions.logout')}
           </button>
         </div>
