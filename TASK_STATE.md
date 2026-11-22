@@ -8,17 +8,18 @@
 - Last updated: 2026-11-22
 
 ## Current objective
-- Staff roles (super admin, admin, finance, content, ad manager) should land directly in their admin dashboard after login; heads/family/advertisers keep the member home.
-- Then share demo logins with the Sabha for role testing.
+- Sabha reviews the live demo (roles and controls) and starts DLT / D-U-N-S / store registrations.
+- Next build work: Capacitor Android/iOS apps + Codemagic.
 
 ## Status
 - Completed (verified):
   - All scope modules built: auth/OTP, members & family & privacy, registration, payments/receipts/subscriptions, business, events/highlights/banners, trusts, contacts, ads & advertisers, notifications & wishes, admin dashboard/approvals/audit/reports/roles/settings.
+  - Staff roles land on `/admin` after login (verified live for all 7 demo roles, 2026-11-22); "Member app" switch per tab.
   - Public visitor website (landing redesigned in Direction C, about, events, trusts, privacy/terms drafts).
   - API suite 143/143 passing; root typecheck clean (last run 2026-11-19).
   - Deployed to VPS with Docker + Caddy HTTPS; SSH hardened (key-only, no root), ufw, fail2ban; nightly backups 02:15 UTC.
 - In progress:
-  - Role-based landing (staff → `/admin`).
+  - Sabha demo review.
 - Blocked (waiting on Sabha):
   - DLT SMS registration (real OTP), D-U-N-S, Google Play + Apple developer accounts, Firebase project.
   - Content: office-bearers, real phone, UPI ID/QR, rate card, zones, member Excel, policy decisions.
@@ -39,5 +40,5 @@
 - No off-server backup copy or uptime monitoring yet.
 
 ## Exact next action
-1. Implement staff landing on `/admin` (web routing only), typecheck, deploy, share demo logins.
-2. Start Capacitor app setup + `codemagic.yaml`.
+1. Start Capacitor app setup + `codemagic.yaml` (apps/web build reused).
+2. Write production-only seed (reference data, no demo families) for real go-live.
