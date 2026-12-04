@@ -8,13 +8,14 @@
 - Last updated: 2026-11-22
 
 ## Current objective
-- Sabha reviews the live demo (roles and controls) and starts DLT / D-U-N-S / store registrations.
+- Sabha answers `../Questions_for_Sabha.txt` (data fixes, admin team, settings, DLT/D-U-N-S/stores).
 - Next build work: Capacitor Android/iOS apps + Codemagic.
 
 ## Status
 - Completed (verified):
   - All scope modules built: auth/OTP, members & family & privacy, registration, payments/receipts/subscriptions, business, events/highlights/banners, trusts, contacts, ads & advertisers, notifications & wishes, admin dashboard/approvals/audit/reports/roles/settings.
   - Staff roles land on `/admin` after login (verified live for all 7 demo roles, 2026-11-22); "Member app" switch per tab.
+  - 2026-12-04: real member import on production — 1,359 families, 2,654 persons, 1,354 head logins, 1,242 photos (MEMBERS-only); demo data wiped; demo OTP allowlist removed; 0 staff accounts. Backups before (20261204-144517) and after (20261204-151355). Bundle built by Antigravity (`scripts/import-members/build-bundle.mjs`), importer `apps/api/scripts/import-members.ts`; bundle deleted from server.
   - Public visitor website (landing redesigned in Direction C, about, events, trusts, privacy/terms drafts).
   - API suite 143/143 passing; root typecheck clean (last run 2026-11-19).
   - Deployed to VPS with Docker + Caddy HTTPS; SSH hardened (key-only, no root), ufw, fail2ban; nightly backups 02:15 UTC.
@@ -26,7 +27,7 @@
 
 ## Decisions and constraints
 - Default theme Direction C; A/B switchable via `theme` setting.
-- Live demo login: `DEMO_OTP_MOBILES` allowlist on server (123456 works only for 9845012345, 9900045678, 9000000*). Remove before real members onboard.
+- No login possible until DLT SMS is live (no OTP bypass on production). Then create staff accounts from the Sabha admin list.
 - iOS builds via Codemagic cloud (no Mac).
 - No Claude attribution in commits.
 
@@ -40,5 +41,5 @@
 - No off-server backup copy or uptime monitoring yet.
 
 ## Exact next action
-1. Start Capacitor app setup + `codemagic.yaml` (apps/web build reused).
-2. Write production-only seed (reference data, no demo families) for real go-live.
+1. Start Capacitor app setup + `codemagic.yaml`.
+2. When Sabha replies: apply data fixes (B-209, shared mobiles, photos ND-xxx mapping), create staff accounts after DLT.
