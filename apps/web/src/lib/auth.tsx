@@ -7,6 +7,10 @@ export interface PublicPerson {
   education: string | null; occupation: string | null; membershipNo: string | null; zone: string | null; area: string | null;
   mobile: string | null; whatsapp: string | null; email: string | null; address: string | null; photoUrl: string | null;
   dob: string | null; anniversary: string | null; bloodGroup: string | null; businessVisible: boolean; hidden: string[];
+  dobDay?: number | null; dobMonth?: number | null; anniversaryDay?: number | null; anniversaryMonth?: number | null;
+  title?: string | null; fatherOrHusbandName?: string | null; nativePlace?: string | null; altMobile?: string | null; residencePhone?: string | null;
+  professionCategory?: string | null; professionSegment?: string | null; professionSubCategory?: string | null; website?: string | null;
+  memberType?: string | null;
 }
 export interface Me {
   user: { id: number; name: string; mobile: string; language: 'en' | 'hi'; advertiserId: number | null };

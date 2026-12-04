@@ -31,9 +31,11 @@ export async function runWishes(now: Date = new Date()): Promise<WishResult> {
   const ist = new Date(now.getTime() + IST_MS);
   const year = ist.getUTCFullYear();
   const today = { m: ist.getUTCMonth() + 1, d: ist.getUTCDate() };
-  const matches = (date: Date | null) => {
-    if (!date) return false;
-    const x = mdIST(date);
+  const matches = (date: Date | null, dm: number | null, dd: number | null) => {
+    let x: { m: number; d: number };
+    if (date) x = mdIST(date);
+    else if (dm && dd) x = { m: dm, d: dd };
+    else return false;
     if (x.m === today.m && x.d === today.d) return true;
     // 29 Feb celebrates on 28 Feb in non-leap years
     return x.m === 2 && x.d === 29 && !isLeap(year) && today.m === 2 && today.d === 28;
@@ -42,14 +44,17 @@ export async function runWishes(now: Date = new Date()): Promise<WishResult> {
   const res: WishResult = { year, birthdays: 0, anniversaries: 0, notifications: 0 };
 
   const people = await prisma.person.findMany({
-    where: { deletedAt: null, wishesOptOut: false, family: { status: 'ACTIVE' }, OR: [{ dob: { not: null } }, { anniversary: { not: null } }] },
+    where: { deletedAt: null, wishesOptOut: false, family: { status: 'ACTIVE' }, OR: [{ dob: { not: null } }, { anniversary: { not: null } }, { dobDay: { not: null } }, { anniversaryDay: { not: null } }] },
     include: { user: { select: { id: true, status: true } }, family: { include: { persons: { where: { isHead: true, deletedAt: null }, include: { user: { select: { id: true, status: true } } } } } } },
   });
 
   for (const p of people) {
-    const kinds: { kind: WishKind; date: Date | null }[] = [{ kind: 'BIRTHDAY', date: p.dob }, { kind: 'ANNIVERSARY', date: p.anniversary }];
-    for (const { kind, date } of kinds) {
-      if (!matches(date)) continue;
+    const kinds: { kind: WishKind; date: Date | null; dm: number | null; dd: number | null }[] = [
+      { kind: 'BIRTHDAY', date: p.dob, dm: p.dobMonth, dd: p.dobDay },
+      { kind: 'ANNIVERSARY', date: p.anniversary, dm: p.anniversaryMonth, dd: p.anniversaryDay },
+    ];
+    for (const { kind, date, dm, dd } of kinds) {
+      if (!matches(date, dm, dd)) continue;
       const own = p.user?.status === 'ACTIVE' ? p.user.id : null;
       const head = p.family.persons[0];
       const headUser = head && head.id !== p.id && head.user?.status === 'ACTIVE' ? head.user.id : null;

@@ -398,6 +398,16 @@ describe("home: today's birthdays respect privacy", () => {
     expect(Object.keys(entry).sort()).toEqual(['id', 'name', 'photoUrl']); // name + avatar only
   });
 
+  it('matches day+month-only birthdays and honours the dob privacy toggle', async () => {
+    const open = await prisma.person.create({ data: { familyId: headBFamilyId, name: 'Zzdm Visible', relation: 'SON', dobDay: day, dobMonth: month, privacy: { create: { field: 'dob', visible: true } } } });
+    const hidden = await prisma.person.create({ data: { familyId: headBFamilyId, name: 'Zzdm Hidden', relation: 'SON', dobDay: day, dobMonth: month } });
+    made.push(open.id, hidden.id);
+    const asRamesh = await names('ramesh');
+    expect(asRamesh).toContain('Zzdm Visible');
+    expect(asRamesh).not.toContain('Zzdm Hidden');
+    expect(await names('headB')).toContain('Zzdm Hidden');
+  });
+
   it('ignores removed people', async () => {
     const gone = await prisma.person.create({ data: { familyId: rameshFamilyId, name: 'Zzgone Birthday', relation: 'SON', dob, deletedAt: new Date() } });
     made.push(gone.id);

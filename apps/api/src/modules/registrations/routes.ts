@@ -11,7 +11,7 @@ import { notify } from '../../lib/push';
 import { fileUrl } from '../../lib/files';
 import { requirePerm } from '../../lib/auth';
 import {
-  addressSchema, assertAttachable, familySummary, memberCreateSchema, nextMembershipNo, personFieldShape, personInclude, personName, publishPhoto,
+  addressSchema, assertAttachable, familySummary, memberCreateSchema, nextMembershipNo, retryOnMembershipConflict, personFieldShape, personInclude, personName, publishPhoto,
   rawPerson, roleId, usersWithPerm,
 } from '../members/service';
 import { confirmMobileOtp, duplicateMessage, findDuplicateMobile, requestMobileOtp, verifyOtpToken } from './otp';
@@ -184,7 +184,7 @@ const routes: FastifyPluginAsync = async (app) => {
 
   app.post('/:id/approve', { preHandler: staff }, async (req) => {
     const id = idOf(req.params);
-    const out = await prisma.$transaction(async (tx) => {
+    const out = await retryOnMembershipConflict(() => prisma.$transaction(async (tx) => {
       const r = await tx.registration.findUnique({ where: { id }, include: { family: { include: { persons: { where: { deletedAt: null } } } } } });
       if (!r) throw httpError(404, 'NOT_FOUND', 'Registration not found');
       if (r.status !== 'PENDING') throw httpError(409, 'ALREADY_DECIDED', 'This registration has already been decided.');
@@ -193,7 +193,7 @@ const routes: FastifyPluginAsync = async (app) => {
       if (await tx.user.findUnique({ where: { mobile: head.mobile } })) {
         throw httpError(409, 'DUPLICATE_MOBILE', 'This mobile number already has a login. Reject this registration as a duplicate.');
       }
-      const membershipNo = await nextMembershipNo(tx);
+      const membershipNo = await nextMembershipNo(tx, head.name);
       await tx.family.update({ where: { id: r.familyId }, data: { status: 'ACTIVE', membershipNo, subscriptionStatus: 'DUE' } });
       const user = await tx.user.create({
         data: { mobile: head.mobile, personId: head.id, displayName: head.name, roles: { create: { roleId: await roleId('head') } } },
@@ -206,7 +206,7 @@ const routes: FastifyPluginAsync = async (app) => {
         tx,
       );
       return { membershipNo, userId: user.id };
-    });
+    }));
     await notify([out.userId], {
       title: `Welcome! Membership ${out.membershipNo}`,
       body: `Your family registration is approved. Your membership number is ${out.membershipNo}.`,

@@ -91,7 +91,7 @@ function AddFamilyModal({ open, onClose, onCreated }: { open: boolean; onClose: 
     area: z.string().trim().min(2, t('form.errArea')),
     pincode: z.string().regex(/^\d{6}$/, t('form.errPincode')),
     zoneId: z.string().min(1, t('form.errZone')),
-    membershipNo: z.string().refine((v) => v === '' || /^MSB-\d{4,6}$/i.test(v), t('form.errMembershipNo')),
+    membershipNo: z.string().refine((v) => v === '' || /^([A-Z]-\d{3,6}|MSB-\d{4,6})$/i.test(v), t('form.errMembershipNo')),
   });
   type V = z.infer<typeof schema>;
   const { register, handleSubmit, reset, formState: { errors, isSubmitting } } = useForm<V>({
@@ -130,7 +130,7 @@ function AddFamilyModal({ open, onClose, onCreated }: { open: boolean; onClose: 
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
           <Select label={t('form.zone')} required placeholder={t('form.select')} error={errors.zoneId?.message} options={(zones.data ?? []).map((z) => ({ value: z.id, label: z.name }))} {...register('zoneId')} />
-          <Input label={t('form.membershipNo')} hint={t('form.membershipNoHint')} placeholder="MSB-0001" error={errors.membershipNo?.message} {...register('membershipNo')} />
+          <Input label={t('form.membershipNo')} hint={t('form.membershipNoHint')} placeholder="A-001" error={errors.membershipNo?.message} {...register('membershipNo')} />
         </div>
       </form>
     </Modal>

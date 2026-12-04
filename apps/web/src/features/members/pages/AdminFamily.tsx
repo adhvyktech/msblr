@@ -9,7 +9,7 @@ import {
   Avatar, Badge, Button, Card, ConfirmDialog, ErrorState, IconButton, Input, Modal, PageHeader, Select, Skeleton, StatusBadge, Table, useToast, type Column,
 } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
-import { fmtDate, formatMobile } from '@/lib/format';
+import { fmtDate, fmtDayMonth, formatMobile } from '@/lib/format';
 import { PersonFormModal, personPayload, relationKey, type PersonValues } from '@/features/family/PersonForm';
 import { useAdminFamily, useMembersMutations, useZones, type AdminFamily as Fam, type AdminPerson } from '../api';
 
@@ -39,7 +39,9 @@ export default function AdminFamily() {
 
   const columns: Column<AdminPerson>[] = [
     { key: 'name', header: t('admin.person'), render: (p) => <div className="flex items-center gap-3"><Avatar name={p.name} src={p.photoUrl} size={38} /><div><p className="font-semibold">{p.name}{p.isHead ? <Badge tone="accent" className="ml-2">{t('profile.head')}</Badge> : null}</p><p className="text-sm text-muted">{p.isHead ? tf('relations.SELF') : tf(relationKey(p.relation))}</p></div></div> },
-    { key: 'dob', header: t('admin.dob'), hideOnMobile: true, render: (p) => fmtDate(p.dob) },
+    { key: 'dob', header: t('admin.dob'), hideOnMobile: true, render: (p) => (p.dob ? fmtDate(p.dob) : fmtDayMonth(p.dobDay, p.dobMonth)) },
+    { key: 'anniv', header: t('admin.anniversary'), hideOnMobile: true, render: (p) => (p.anniversary ? fmtDate(p.anniversary) : fmtDayMonth(p.anniversaryDay, p.anniversaryMonth)) },
+    { key: 'more', header: t('admin.details'), hideOnMobile: true, render: (p) => <div className="text-sm">{p.fatherOrHusbandName ? <p>{p.fatherOrHusbandName}</p> : null}{p.nativePlace ? <p className="text-muted">{p.nativePlace}</p> : null}{p.altMobile ? <p className="text-muted">{formatMobile(p.altMobile)}</p> : null}{p.residencePhone ? <p className="text-muted">{p.residencePhone}</p> : null}</div> },
     { key: 'contact', header: t('admin.contact'), render: (p) => <div><p>{formatMobile(p.mobile) || '—'}</p><p className="text-sm text-muted">{p.email ?? ''}</p></div> },
     {
       key: 'login', header: t('admin.login'), hideOnMobile: true,
@@ -108,7 +110,7 @@ function EditFamilyModal({ fam, onClose }: { fam: Fam; onClose: () => void }) {
   const zones = useZones();
   const { patchFamily } = useMembersMutations();
   const schema = z.object({
-    membershipNo: z.string().refine((v) => v === '' || /^MSB-\d{4,6}$/i.test(v), t('form.errMembershipNo')),
+    membershipNo: z.string().refine((v) => v === '' || /^([A-Z]-\d{3,6}|MSB-\d{4,6})$/i.test(v), t('form.errMembershipNo')),
     status: z.string(),
     zoneId: z.string(),
     addressLine: z.string(),
@@ -138,7 +140,7 @@ function EditFamilyModal({ fam, onClose }: { fam: Fam; onClose: () => void }) {
     >
       <form onSubmit={submit} className="space-y-4" noValidate>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Input label={t('form.membershipNo')} placeholder="MSB-0001" error={errors.membershipNo?.message} {...register('membershipNo')} />
+          <Input label={t('form.membershipNo')} placeholder="A-001" error={errors.membershipNo?.message} {...register('membershipNo')} />
           <Select label={t('admin.status')} options={['ACTIVE', 'PENDING', 'INACTIVE', 'REJECTED'].map((s) => ({ value: s, label: tc(`status.${s}`) }))} {...register('status')} />
         </div>
         <Select label={t('admin.zone')} placeholder={t('form.select')} options={(zones.data ?? []).map((z) => ({ value: z.id, label: z.name }))} {...register('zoneId')} />

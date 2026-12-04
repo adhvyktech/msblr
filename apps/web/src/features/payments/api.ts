@@ -11,6 +11,7 @@ export interface HistoryItem {
 }
 export interface SubscriptionMine {
   family: { id: number; membershipNo: string | null; headName: string | null };
+  memberType?: string | null; lifetime?: boolean;
   status: SubStatus; validUntil: string | null; amount: number; fy: string; periodLabel: string; dueDate: string;
   coveredThisYear: boolean; hasPending: boolean; canPay: boolean; history: HistoryItem[];
 }

@@ -365,6 +365,24 @@ describe('wishes job', () => {
     expect(y2.birthdays).toBeGreaterThan(0);
   });
 
+  it('matches day+month-only birthdays and anniversaries (no year)', async () => {
+    const ist = new Date(Date.now() + 5.5 * 3600_000);
+    const m = ist.getUTCMonth() + 1;
+    const d = ist.getUTCDate();
+    const other = d === 1 ? 2 : 1;
+    const fam = await prisma.family.findFirstOrThrow({ where: { persons: { some: { name: 'Ramesh Rathi' } } } });
+    const bd = await prisma.person.create({ data: { familyId: fam.id, name: 'Zzdm Birthday', relation: 'SON', dobDay: d, dobMonth: m } });
+    const an = await prisma.person.create({ data: { familyId: fam.id, name: 'Zzdm Anniv', relation: 'SON', anniversaryDay: d, anniversaryMonth: m } });
+    const no = await prisma.person.create({ data: { familyId: fam.id, name: 'Zzdm Other', relation: 'SON', dobDay: other, dobMonth: m === 12 ? 11 : m + 1 } });
+    const r = await runWishes();
+    expect(r.birthdays).toBeGreaterThanOrEqual(1);
+    expect(r.anniversaries).toBeGreaterThanOrEqual(1);
+    expect(await prisma.wishLog.count({ where: { personId: bd.id, kind: 'BIRTHDAY' } })).toBe(1);
+    expect(await prisma.wishLog.count({ where: { personId: an.id, kind: 'ANNIVERSARY' } })).toBe(1);
+    expect(await prisma.wishLog.count({ where: { personId: no.id } })).toBe(0);
+    await prisma.person.deleteMany({ where: { id: { in: [bd.id, an.id, no.id] } } });
+  });
+
   it('skips people who opted out', async () => {
     const p = await prisma.person.findFirstOrThrow({ where: { name: { startsWith: 'Kamla' }, deletedAt: null } });
     await prisma.wishLog.deleteMany({ where: { personId: p.id } });

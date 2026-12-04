@@ -38,10 +38,28 @@ async function uploadAnon(kind: 'photo' | 'document') {
   expect(r.statusCode).toBe(200);
   return r.json().data.id as number;
 }
-const maxNo = async () => {
-  const all = await prisma.family.findMany({ where: { membershipNo: { not: null } }, select: { membershipNo: true } });
-  return Math.max(...all.map((f) => Number(f.membershipNo!.slice(4))));
+/** Highest existing number for a membership letter (0 if none). */
+const maxNo = async (letter: string) => {
+  const all = await prisma.family.findMany({ where: { membershipNo: { startsWith: `${letter}-` } }, select: { membershipNo: true } });
+  return Math.max(0, ...all.map((f) => Number(f.membershipNo!.slice(2))));
 };
+const nn = (letter: string, n: number) => `${letter}-${String(n).padStart(3, '0')}`;
+
+describe('membership number scheme', () => {
+  it('derives the letter from the last word of the head name (A-Z else X) and continues the per-letter sequence', async () => {
+    const { membershipLetter, nextMembershipNo } = await import('../src/modules/members/service');
+    expect(membershipLetter('Hari Prasad Agarwal')).toBe('A');
+    expect(membershipLetter('  mohan   daga ')).toBe('D');
+    expect(membershipLetter('Applicant 31')).toBe('X');
+    expect(membershipLetter('')).toBe('X');
+    const z = await prisma.zone.findFirstOrThrow();
+    const mk = (no: string) => prisma.family.create({ data: { membershipNo: no, status: 'ACTIVE', zoneId: z.id } });
+    const made = [await mk('Q-001'), await mk('Q-118'), await mk('Q-009')];
+    expect(await prisma.$transaction((tx) => nextMembershipNo(tx, 'Someone Quill'))).toBe('Q-119');
+    expect(await prisma.$transaction((tx) => nextMembershipNo(tx, 'Someone Else Unseen'))).toBe('U-001');
+    await prisma.family.deleteMany({ where: { id: { in: made.map((f) => f.id) } } });
+  });
+});
 
 describe('directory (member-facing)', () => {
   it('requires login', async () => {
@@ -192,7 +210,7 @@ describe('staff member administration', () => {
 
   it('creates a family directly (auto membership no, head login) and validates input', async () => {
     const z = await prisma.zone.findFirstOrThrow();
-    const before = await maxNo();
+    const before = await maxNo('H'); // head 'Office Entry Head' -> surname Head
     const body = {
       head: { name: 'Office Entry Head', dob: '1975-04-05', mobile: '8100000011', gender: 'MALE' },
       address: { addressLine: '5 Test Road', area: 'Basavanagudi', pincode: '560004', zoneId: z.id },
@@ -201,7 +219,7 @@ describe('staff member administration', () => {
     const r = await call('POST', '/api/members/admin/families', admin, body);
     expect(r.statusCode).toBe(201);
     const d = r.json().data;
-    expect(d.membershipNo).toBe(`MSB-${String(before + 1).padStart(4, '0')}`);
+    expect(d.membershipNo).toBe(nn('H', before + 1));
     expect(d.status).toBe('ACTIVE');
     expect(d.persons).toHaveLength(2);
     const u = await prisma.user.findUniqueOrThrow({ where: { mobile: '8100000011' }, include: { roles: { include: { role: true } } } });
@@ -537,22 +555,23 @@ describe('registrations', () => {
     expect((await call('GET', '/api/registrations?status=X', admin)).statusCode).toBe(400);
   });
 
-  it('approve assigns sequential MSB numbers, creates the head login; reject needs remarks; no double decisions', async () => {
+  it('approve assigns sequential <surname letter>-NNN numbers, creates the head login; reject needs remarks; no double decisions', async () => {
     const t2 = (await verify(mob.b)).json().data.otpToken as string;
     const r2 = await submit(form(mob.b, t2));
     expect(r2.statusCode).toBe(201);
     const t3 = (await verify(mob.c)).json().data.otpToken as string;
     const r3 = await submit(form(mob.c, t3));
     const first = await prisma.registration.findFirstOrThrow({ where: { family: { persons: { some: { mobile: mob.a } } } } });
-    const base = await maxNo();
+    const baseO = await maxNo('O'); // 'Applicant One' -> O
+    const baseX = await maxNo('X'); // 'Applicant NN' -> surname is a number -> X
 
     expect((await call('POST', `/api/registrations/${first.id}/approve`, head)).statusCode).toBe(403);
     expect((await call('POST', `/api/registrations/${first.id}/approve`)).statusCode).toBe(401);
     const a1 = await call('POST', `/api/registrations/${first.id}/approve`, admin);
     expect(a1.statusCode).toBe(200);
-    expect(a1.json().data.membershipNo).toBe(`MSB-${String(base + 1).padStart(4, '0')}`);
+    expect(a1.json().data.membershipNo).toBe(nn('O', baseO + 1));
     const a2 = await call('POST', `/api/registrations/${r2.json().data.id}/approve`, admin);
-    expect(a2.json().data.membershipNo).toBe(`MSB-${String(base + 2).padStart(4, '0')}`);
+    expect(a2.json().data.membershipNo).toBe(nn('X', baseX + 1));
     expect((await call('POST', `/api/registrations/${first.id}/approve`, admin)).statusCode).toBe(409);
     expect((await call('POST', `/api/registrations/${first.id}/reject`, admin, { remarks: 'too late' })).statusCode).toBe(409);
 

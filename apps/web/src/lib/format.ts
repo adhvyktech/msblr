@@ -5,6 +5,9 @@ import i18n from '@/app/i18n';
 const loc = () => (i18n.language?.startsWith('hi') ? 'hi' : 'en');
 
 export const fmtDate = (d?: string | Date | null, f = 'D MMM YYYY') => (d ? dayjs(d).locale(loc()).format(f) : '—');
+/** Day + month with no year, e.g. "24 Jul" (for dates stored without a year). */
+export const fmtDayMonth = (day?: number | null, month?: number | null) =>
+  day && month ? dayjs(new Date(2000, month - 1, day)).locale(loc()).format('D MMM') : '—';
 export const fmtDateTime = (d?: string | Date | null) => (d ? dayjs(d).locale(loc()).format('D MMM YYYY, h:mm A') : '—');
 export const fmtTime = (d?: string | Date | null) => (d ? dayjs(d).locale(loc()).format('h:mm A') : '—');
 export const fmtNumber = (n?: number | null) => (n === null || n === undefined ? '—' : new Intl.NumberFormat('en-IN').format(n));

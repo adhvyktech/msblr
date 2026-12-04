@@ -42,6 +42,7 @@ const adminInclude = {
   persons: { where: { deletedAt: null }, orderBy: [{ isHead: 'desc' }, { id: 'asc' }], include: personInclude },
 } satisfies Prisma.FamilyInclude;
 
+const MEMBERSHIP_NO_RE = /^(?:[A-Z]-\d{3,6}|MSB-\d{4,6})$/;
 const adminFilter = z.object({
   q: z.string().trim().max(100).optional(),
   status: z.enum(['PENDING', 'ACTIVE', 'REJECTED', 'INACTIVE']).optional(),
@@ -62,6 +63,7 @@ function adminWhere(query: unknown): Prisma.FamilyWhereInput {
       { membershipNo: { contains: f.q, mode: 'insensitive' } },
       { area: { contains: f.q, mode: 'insensitive' } },
       { persons: { some: { deletedAt: null, name: { contains: f.q, mode: 'insensitive' } } } },
+      ...(['occupation', 'professionCategory', 'professionSegment', 'professionSubCategory'] as const).map((k) => ({ persons: { some: { deletedAt: null, [k]: { contains: f.q, mode: 'insensitive' as const } } } })),
       ...(digits.length >= 3 ? [{ persons: { some: { deletedAt: null, mobile: { contains: digits } } } }] : []),
     ];
   }
@@ -82,14 +84,14 @@ const familyPatch = z.object({
   pincode: z.preprocess((v) => (v === '' ? null : v), z.string().trim().regex(/^\d{6}$/, 'Enter a 6-digit pincode').nullable().optional()),
   zoneId: z.coerce.number().int().positive().nullable().optional(),
   status: z.enum(['PENDING', 'ACTIVE', 'REJECTED', 'INACTIVE']).optional(),
-  membershipNo: z.preprocess((v) => (v === '' ? null : v), z.string().trim().toUpperCase().regex(/^MSB-\d{4,6}$/, 'Use the format MSB-0001').nullable().optional()),
+  membershipNo: z.preprocess((v) => (v === '' ? null : v), z.string().trim().toUpperCase().regex(MEMBERSHIP_NO_RE, 'Use the format A-001').nullable().optional()),
 });
 const adminPersonPatch = memberPatchSchema.omit({ photoFileId: true });
 const adminCreate = z.object({
   head: headCreateSchema.omit({ photoFileId: true }),
   address: addressSchema,
   members: z.array(memberCreateSchema.omit({ photoFileId: true })).max(30).default([]),
-  membershipNo: z.preprocess((v) => (v === '' ? null : v), z.string().trim().toUpperCase().regex(/^MSB-\d{4,6}$/, 'Use the format MSB-0001').nullable().optional()),
+  membershipNo: z.preprocess((v) => (v === '' ? null : v), z.string().trim().toUpperCase().regex(MEMBERSHIP_NO_RE, 'Use the format A-001').nullable().optional()),
   status: z.enum(['ACTIVE', 'INACTIVE']).default('ACTIVE'),
 });
 
@@ -129,13 +131,14 @@ const routes: FastifyPluginAsync = async (app) => {
     if (f.area) and.push({ area: { contains: f.area, mode: 'insensitive' } });
     if (f.hasBusiness) and.push({ businesses: { some: visibleBusiness } });
     if (f.q) {
-      // Only name, membership number, zone, area and (visible) business name are searchable — never mobile/email/dob.
+      // Only name, membership number, zone, area, occupation/profession and (visible) business name are searchable — never mobile/email/dob.
       and.push({
         OR: [
           { membershipNo: { contains: f.q, mode: 'insensitive' } },
           { area: { contains: f.q, mode: 'insensitive' } },
           { zone: { name: { contains: f.q, mode: 'insensitive' } } },
           { persons: { some: { deletedAt: null, name: { contains: f.q, mode: 'insensitive' } } } },
+          ...(['occupation', 'professionCategory', 'professionSegment', 'professionSubCategory'] as const).map((k) => ({ persons: { some: { deletedAt: null, [k]: { contains: f.q, mode: 'insensitive' as const } } } })),
           { businesses: { some: { AND: [visibleBusiness, { name: { contains: f.q, mode: 'insensitive' } }] } } },
         ],
       });
@@ -325,7 +328,7 @@ const routes: FastifyPluginAsync = async (app) => {
     for (const r of rows) {
       const res = (status: RowResult['status'], message: string) => results.push({ line: r.line, membershipNo: r.membershipNo, name: r.name, status, message });
       if (!r.name) { res('error', 'Name is required'); continue; }
-      if (!/^MSB-\d{4,6}$/.test(r.membershipNo)) { res('error', 'membershipNo must look like MSB-0001'); continue; }
+      if (!MEMBERSHIP_NO_RE.test(r.membershipNo)) { res('error', 'membershipNo must look like A-001'); continue; }
       const g = groups.get(r.membershipNo) ?? [];
       g.push(r);
       groups.set(r.membershipNo, g);

@@ -51,11 +51,20 @@ export default function Subscription() {
           <span className="text-sm opacity-90">{s.family.headName ? t('sub.family', { name: s.family.headName.split(' ').slice(-1)[0] }) : t('sub.yourFamily')}{s.family.membershipNo ? ` · ${s.family.membershipNo}` : ''}</span>
           <StatusBadge status={s.status} />
         </div>
-        <div className="mt-3 font-head text-4xl" style={{ fontWeight: 'var(--hw)' }}>{fmtINR(s.amount)}</div>
-        <div className="text-sm opacity-90">
-          {active && s.validUntil ? t('sub.validUntil', { date: fmtDate(s.validUntil) }) : t('sub.yearly', { period: s.periodLabel.replace('Subscription ', '') })}
-          {!active && s.validUntil ? ` · ${t('sub.lastValid', { date: fmtDate(s.validUntil) })}` : ''}
-        </div>
+        {s.lifetime ? (
+          <>
+            <div className="mt-3 font-head text-3xl" style={{ fontWeight: 'var(--hw)' }}>{t(s.memberType === 'PM' ? 'sub.PM' : s.memberType === 'HM' ? 'sub.HM' : 'sub.lifeMember')}</div>
+            <div className="text-sm opacity-90">{t('sub.lifetimeNote')}</div>
+          </>
+        ) : (
+          <>
+            <div className="mt-3 font-head text-4xl" style={{ fontWeight: 'var(--hw)' }}>{fmtINR(s.amount)}</div>
+            <div className="text-sm opacity-90">
+              {active && s.validUntil ? t('sub.validUntil', { date: fmtDate(s.validUntil) }) : t('sub.yearly', { period: s.periodLabel.replace('Subscription ', '') })}
+              {!active && s.validUntil ? ` · ${t('sub.lastValid', { date: fmtDate(s.validUntil) })}` : ''}
+            </div>
+          </>
+        )}
         {s.hasPending ? (
           <p className="mt-4 flex items-center gap-2 rounded-theme-sm bg-white/15 p-3 text-sm"><Clock size={18} aria-hidden />{t('sub.pendingBanner')}</p>
         ) : null}

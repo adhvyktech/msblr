@@ -7,11 +7,11 @@ export type AudienceKind = 'ALL' | 'ZONE' | 'LIST' | 'SINGLE';
 /** Active users belonging to member families (those with a person record). */
 const memberUsers = { status: 'ACTIVE' as const, personId: { not: null } };
 
-/** Resolves a token to user ids: "MSB-0412" (whole family), 10-digit mobile, or a numeric user id. */
+/** Resolves a token to user ids: "M-262" (whole family), 10-digit mobile, or a numeric user id. */
 async function resolveToken(token: string): Promise<number[]> {
   const t = token.trim();
   if (!t) return [];
-  if (/^MSB-\d+$/i.test(t)) {
+  if (/^(?:MSB-\d+|[A-Za-z]-\d+)$/i.test(t)) {
     const users = await prisma.user.findMany({ where: { status: 'ACTIVE', person: { family: { membershipNo: t.toUpperCase() } } }, select: { id: true } });
     return users.map((u) => u.id);
   }

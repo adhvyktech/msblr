@@ -57,8 +57,9 @@ export async function todaysBirthdays(viewerFamilyId: number | null, now = new D
   const { month, day } = istMonthDay(now);
   const ids = await prisma.$queryRaw<{ id: number }[]>`
     SELECT p.id FROM "Person" p JOIN "Family" f ON f.id = p."familyId"
-    WHERE p."deletedAt" IS NULL AND f.status = 'ACTIVE' AND p.dob IS NOT NULL
-      AND EXTRACT(MONTH FROM p.dob)::int = ${month}::int AND EXTRACT(DAY FROM p.dob)::int = ${day}::int
+    WHERE p."deletedAt" IS NULL AND f.status = 'ACTIVE'
+      AND ((p.dob IS NOT NULL AND EXTRACT(MONTH FROM p.dob)::int = ${month}::int AND EXTRACT(DAY FROM p.dob)::int = ${day}::int)
+        OR (p."dobMonth" = ${month}::int AND p."dobDay" = ${day}::int))
     LIMIT 200`;
   if (!ids.length) return [];
   const people = await prisma.person.findMany({

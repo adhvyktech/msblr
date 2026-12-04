@@ -23,6 +23,19 @@ export interface PersonLike {
   gender?: string | null;
   dob?: Date | null;
   anniversary?: Date | null;
+  dobDay?: number | null;
+  dobMonth?: number | null;
+  anniversaryDay?: number | null;
+  anniversaryMonth?: number | null;
+  title?: string | null;
+  fatherOrHusbandName?: string | null;
+  nativePlace?: string | null;
+  altMobile?: string | null;
+  residencePhone?: string | null;
+  professionCategory?: string | null;
+  professionSegment?: string | null;
+  professionSubCategory?: string | null;
+  website?: string | null;
   mobile?: string | null;
   email?: string | null;
   education?: string | null;
@@ -37,6 +50,7 @@ export interface PersonLike {
     city?: string | null;
     pincode?: string | null;
     membershipNo?: string | null;
+    memberType?: string | null;
     zone?: { name: string } | null;
   } | null;
 }
@@ -78,6 +92,14 @@ export function toPublicPerson(p: PersonLike, viewer: Viewer) {
     occupation: p.occupation ?? null,
     membershipNo: f?.membershipNo ?? null,
     zone: f?.zone?.name ?? null,
+    memberType: f?.memberType ?? null,
+    title: p.title ?? null,
+    fatherOrHusbandName: p.fatherOrHusbandName ?? null,
+    nativePlace: p.nativePlace ?? null,
+    professionCategory: p.professionCategory ?? null,
+    professionSegment: p.professionSegment ?? null,
+    professionSubCategory: p.professionSubCategory ?? null,
+    website: p.website ?? null,
     area: f?.area ?? null,
     mobile: show('mobile') ? p.mobile ?? null : null,
     whatsapp: show('whatsapp') ? p.mobile ?? null : null,
@@ -85,7 +107,13 @@ export function toPublicPerson(p: PersonLike, viewer: Viewer) {
     address: f ? (show('address') ? addr : null) : null,
     photoUrl: show('photo') && p.photoFileId ? fileUrl(p.photoFileId) : null,
     dob: show('dob') ? day(p.dob) : null,
+    dobDay: show('dob') ? p.dobDay ?? null : null,
+    dobMonth: show('dob') ? p.dobMonth ?? null : null,
     anniversary: show('anniversary') ? day(p.anniversary) : null,
+    anniversaryDay: show('anniversary') ? p.anniversaryDay ?? null : null,
+    anniversaryMonth: show('anniversary') ? p.anniversaryMonth ?? null : null,
+    altMobile: show('mobile') ? p.altMobile ?? null : null,
+    residencePhone: show('mobile') ? p.residencePhone ?? null : null,
     bloodGroup: full ? p.bloodGroup ?? null : null,
     businessVisible: show('business'),
     hidden: [...new Set(hidden)],

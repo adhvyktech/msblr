@@ -18,6 +18,7 @@
   },
   "empty": { "title": "No families found", "body": "Try a different name or remove some filters. Hidden details such as mobile numbers are never searched." },
   "profile": {
+    "profession": "Profession", "altMobile": "Alternate mobile", "residencePhone": "Residence phone", "fatherName": "Father's name", "husbandName": "Husband's name", "nativePlace": "Native place",
     "back": "Back to directory", "head": "Head of family", "active": "Active member", "you": "Your family", "mobile": "Mobile", "email": "Email",
     "address": "Address", "dob": "Date of birth", "anniversary": "Anniversary", "occupation": "Occupation", "business": "Business",
     "family": "Family ({{count}})", "notFound": "Family not found", "notFoundBody": "This family is not available in the directory."
@@ -27,9 +28,11 @@
     "pincode": "Pin code", "zone": "Zone", "membershipNo": "Membership number", "membershipNoHint": "Leave empty to assign the next number automatically",
     "select": "Select…", "city": "City", "create": "Create family",
     "errName": "Enter the full name", "errDob": "Enter the date of birth", "errMobile": "Enter a valid 10-digit mobile number", "errEmail": "Enter a valid email address",
-    "errAddress": "Enter the address", "errArea": "Enter the area", "errPincode": "Enter a 6-digit pin code", "errZone": "Choose a zone", "errMembershipNo": "Use the format MSB-0001"
+    "errAddress": "Enter the address", "errArea": "Enter the area", "errPincode": "Enter a 6-digit pin code", "errZone": "Choose a zone", "errMembershipNo": "Use the format A-001"
   },
+  "memberType": { "LM": "Life member", "AM": "Annual member", "PM": "Patron member", "HM": "Honorary member" },
   "admin": {
+    "anniversary": "Anniversary", "details": "Other details",
     "title": "Members & families", "subtitle": "All families with full details. Changes are recorded in the activity log.", "membershipNo": "Membership no.", "head": "Head",
     "zone": "Zone", "members": "Members", "status": "Status", "subscription": "Subscription", "export": "Export Excel", "import": "Import CSV", "addFamily": "Add family",
     "addFamilyHint": "Creates an active family and the head's login directly (office data entry).", "searchPlaceholder": "Search name, mobile, MSB number, area",

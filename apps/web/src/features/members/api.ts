@@ -28,6 +28,9 @@ export const useFamilyDetail = (id: number) =>
 export interface AdminPerson {
   id: number; familyId: number; isHead: boolean; name: string; relation: string; gender: string | null; dob: string | null; anniversary: string | null;
   mobile: string | null; email: string | null; education: string | null; occupation: string | null; bloodGroup: string | null;
+  dobDay: number | null; dobMonth: number | null; anniversaryDay: number | null; anniversaryMonth: number | null;
+  title: string | null; fatherOrHusbandName: string | null; nativePlace: string | null; altMobile: string | null; residencePhone: string | null;
+  nameNote: string | null; professionCategory: string | null; professionSegment: string | null; professionSubCategory: string | null; website: string | null;
   photoUrl: string | null; wishesOptOut: boolean; loginStatus: 'ACTIVE' | 'REQUESTED' | 'NONE'; activationRemarks: string | null;
 }
 export interface AdminFamily {

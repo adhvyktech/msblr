@@ -1,10 +1,10 @@
 import { useState, type ReactNode } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, Briefcase, Cake, Heart, Mail, MapPin, MessageCircle, Navigation, Phone, Tag, type LucideIcon } from 'lucide-react';
+import { ArrowLeft, Briefcase, Cake, Heart, Home, Mail, MapPin, MessageCircle, Navigation, Phone, Tag, User, type LucideIcon } from 'lucide-react';
 import { Avatar, Badge, Card, ErrorState, LockedField, Section, Skeleton } from '@/components/ui';
 import { cn } from '@/lib/cn';
-import { fmtDate, formatMobile, whatsappLink } from '@/lib/format';
+import { fmtDate, fmtDayMonth, formatMobile, whatsappLink } from '@/lib/format';
 import { useLang } from '../useLang';
 import { relationKey } from '@/features/family/PersonForm';
 import { ActionLink } from '../ActionLink';
@@ -35,6 +35,8 @@ export default function Profile() {
   const locked = (f: string) => p.hidden.includes(f);
   const field = (f: string, value: string | null | undefined, render?: (v: string) => ReactNode) =>
     locked(f) ? <LockedField /> : value ? (render ? render(value) : value) : <span className="text-muted">—</span>;
+  const dobShown = (p.dobDay && p.dobMonth) ? fmtDayMonth(p.dobDay, p.dobMonth) : null;
+  const annShown = (p.anniversaryDay && p.anniversaryMonth) ? fmtDayMonth(p.anniversaryDay, p.anniversaryMonth) : null;
   const mapsUrl = p.address ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.address)}` : null;
 
   return (
@@ -46,8 +48,8 @@ export default function Profile() {
           <div className="flex items-end gap-4">
             <Avatar name={p.name} src={p.photoUrl} size={80} className="ring-4 ring-surface" />
             <div className="min-w-0 pb-1">
-              <h1 className="truncate text-xl sm:text-2xl">{p.name}</h1>
-              <p className="text-sm text-muted">{family.membershipNo} · {p.isHead ? t('profile.head') : tf(relationKey(p.relation))}</p>
+              <h1 className="truncate text-xl sm:text-2xl">{p.title ? `${p.title} ` : ''}{p.name}</h1>
+              <p className="text-sm text-muted">{family.membershipNo}{p.memberType ? ` · ${t(`memberType.${p.memberType}`)}` : ''} · {p.isHead ? t('profile.head') : tf(relationKey(p.relation))}</p>
             </div>
           </div>
           <div className="mt-3 flex flex-wrap gap-2">
@@ -66,11 +68,16 @@ export default function Profile() {
       <Card padded={false} className="mt-4">
         <ul>
           <Row icon={Phone} label={t('profile.mobile')}>{field('mobile', p.mobile, (v) => formatMobile(v))}</Row>
+          {p.altMobile ? <Row icon={Phone} label={t('profile.altMobile')}>{formatMobile(p.altMobile)}</Row> : null}
+          {p.residencePhone ? <Row icon={Phone} label={t('profile.residencePhone')}>{p.residencePhone}</Row> : null}
           <Row icon={Mail} label={t('profile.email')}>{field('email', p.email)}</Row>
           <Row icon={MapPin} label={t('profile.address')}>{field('address', p.address)}</Row>
-          <Row icon={Cake} label={t('profile.dob')}>{field('dob', p.dob, (v) => fmtDate(v))}</Row>
-          <Row icon={Heart} label={t('profile.anniversary')}>{p.anniversary || locked('anniversary') ? field('anniversary', p.anniversary, (v) => fmtDate(v)) : <span className="text-muted">—</span>}</Row>
+          <Row icon={Cake} label={t('profile.dob')}>{field('dob', p.dob ?? dobShown, (v) => (p.dob ? fmtDate(v) : v))}</Row>
+          <Row icon={Heart} label={t('profile.anniversary')}>{p.anniversary || annShown || locked('anniversary') ? field('anniversary', p.anniversary ?? annShown, (v) => (p.anniversary ? fmtDate(v) : v)) : <span className="text-muted">—</span>}</Row>
+          {p.fatherOrHusbandName ? <Row icon={User} label={t(p.gender === 'FEMALE' ? 'profile.husbandName' : 'profile.fatherName')}>{p.fatherOrHusbandName}</Row> : null}
+          {p.nativePlace ? <Row icon={Home} label={t('profile.nativePlace')}>{p.nativePlace}</Row> : null}
           {p.occupation ? <Row icon={Briefcase} label={t('profile.occupation')}>{p.occupation}</Row> : null}
+          {p.professionCategory || p.professionSegment || p.professionSubCategory ? <Row icon={Briefcase} label={t('profile.profession')}>{[p.professionCategory, p.professionSegment, p.professionSubCategory].filter(Boolean).join(' › ')}</Row> : null}
           {p.isHead ? (
             <Row icon={Briefcase} label={t('profile.business')}>
               {locked('business') ? <LockedField /> : businesses.length

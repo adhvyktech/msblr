@@ -9,6 +9,7 @@ import { authenticate, requirePerm } from '../../lib/auth';
 import { fileUrl } from '../../lib/files';
 import { fyEnd, fyOf } from '../../lib/fy';
 import { getSetting } from '../../lib/settings';
+import { isLifetimeType } from '../../lib/membership';
 import { subscriptionLabel } from '../receipts/service';
 
 const readSubscription = async () => {
@@ -34,7 +35,7 @@ const routes: FastifyPluginAsync = async (app) => {
     if (!u.familyId) throw httpError(404, 'NO_FAMILY', 'Subscriptions apply to member families only.');
     const fam = await prisma.family.findUniqueOrThrow({
       where: { id: u.familyId },
-      select: { id: true, membershipNo: true, subscriptionStatus: true, subscriptionValidUntil: true, persons: { where: { isHead: true, deletedAt: null }, select: { name: true }, take: 1 } },
+      select: { id: true, membershipNo: true, memberType: true, subscriptionStatus: true, subscriptionValidUntil: true, persons: { where: { isHead: true, deletedAt: null }, select: { name: true }, take: 1 } },
     });
     const [amount, payments, legacy] = await Promise.all([
       readSubscription(),
@@ -52,13 +53,16 @@ const routes: FastifyPluginAsync = async (app) => {
         remarks: null as string | null, receiptId: r.id as number | null, serialNo: r.serialNo as string | null, legacy: true,
       })),
     ].sort((a, b) => b.date.getTime() - a.date.getTime());
-    const covered = !!fam.subscriptionValidUntil && fam.subscriptionValidUntil >= fyEnd(fy);
+    const lifetime = isLifetimeType(fam.memberType);
+    const covered = lifetime || (!!fam.subscriptionValidUntil && fam.subscriptionValidUntil >= fyEnd(fy));
     return {
       data: {
         family: { id: fam.id, membershipNo: fam.membershipNo, headName: fam.persons[0]?.name ?? null },
-        status: fam.subscriptionStatus,
-        validUntil: fam.subscriptionValidUntil,
-        amount,
+        status: lifetime ? 'ACTIVE' : fam.subscriptionStatus,
+        memberType: fam.memberType,
+        lifetime,
+        validUntil: lifetime ? null : fam.subscriptionValidUntil,
+        amount: lifetime ? 0 : amount,
         fy,
         periodLabel: subscriptionLabel(fy),
         dueDate: fyEnd(fy),

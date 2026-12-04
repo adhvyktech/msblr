@@ -3,6 +3,7 @@
   "common": { "error": "Something went wrong. Please try again.", "loading": "Loading…", "downloadFailed": "Could not download the receipt. Please try again." },
   "kind": { "SUBSCRIPTION": "Subscription", "DONATION": "Donation", "AD": "Advertisement" },
   "sub": {
+    "lifeMember": "Life member", "PM": "Patron member", "HM": "Honorary member", "lifetimeNote": "Your membership is lifetime. No subscription is due.",
     "title": "Subscription",
     "family": "{{name}} family",
     "yourFamily": "Your family",

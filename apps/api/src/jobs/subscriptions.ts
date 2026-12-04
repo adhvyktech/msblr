@@ -4,6 +4,7 @@ import { prisma } from '../lib/prisma';
 import { audit } from '../lib/audit';
 import { getSetting, setSetting } from '../lib/settings';
 import { notify } from '../lib/push';
+import { LIFETIME_TYPES } from '../lib/membership';
 
 const DAY = 86_400_000;
 const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
@@ -25,7 +26,8 @@ export interface SubscriptionRunResult { expired: number; due: number; reminders
 export async function runSubscriptionStatus(now: Date = new Date()): Promise<SubscriptionRunResult> {
   const today = startOfDay(now);
   const in30 = new Date(today.getTime() + 31 * DAY - 1); // validUntil < today+31d  <=> within 30 days
-  const base = { status: 'ACTIVE' as const };
+  // Life / patron / honorary members never lapse.
+  const base = { status: 'ACTIVE' as const, AND: [{ OR: [{ memberType: null }, { memberType: { notIn: [...LIFETIME_TYPES] } }] }] };
 
   const expiring = await prisma.family.findMany({ where: { ...base, subscriptionValidUntil: { lt: today }, subscriptionStatus: { not: 'EXPIRED' } }, select: { id: true, subscriptionStatus: true } });
   if (expiring.length) {

@@ -148,6 +148,7 @@ model Setting {
 model Family {
   id                     Int                @id @default(autoincrement())
   membershipNo           String?            @unique
+  memberType             String?
   zoneId                 Int?
   zone                   Zone?              @relation(fields: [zoneId], references: [id])
   addressLine            String?
@@ -183,6 +184,21 @@ model Person {
   education        String?
   occupation       String?
   bloodGroup       String?
+  dobDay           Int?
+  dobMonth         Int?
+  anniversaryDay   Int?
+  anniversaryMonth Int?
+  title            String?
+  fatherOrHusbandName String?
+  nativePlace      String?
+  altMobile        String?
+  residencePhone   String?
+  nameNote         String?
+  professionCategory    String?
+  professionSegment     String?
+  professionSubCategory String?
+  professionGuessed     Boolean @default(false)
+  website          String?
   photoFileId      Int?
   photo            File?                     @relation("PersonPhoto", fields: [photoFileId], references: [id])
   wishesOptOut     Boolean                   @default(false)

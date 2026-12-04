@@ -47,13 +47,35 @@ export const addressSchema = z.object({
 export const headCreateSchema = z.object({ name: personName, ...personFieldShape });
 
 // ---------- membership numbers ----------
-/** Next `MSB-####` = max numeric suffix + 1. Serialised with an advisory lock; call inside a transaction. */
-export async function nextMembershipNo(tx: Tx): Promise<string> {
+/** Membership-number prefix: first letter of the head's surname (last word of the name), A-Z, else X. */
+export function membershipLetter(headName: string): string {
+  const words = headName.trim().split(/\s+/).filter(Boolean);
+  const c = (words[words.length - 1] ?? '').charAt(0).toUpperCase();
+  return /^[A-Z]$/.test(c) ? c : 'X';
+}
+
+/**
+ * Next `<LETTER>-NNN` = max existing number for that letter + 1 (zero-padded to 3).
+ * Serialised with an advisory lock; call inside a transaction.
+ */
+export async function nextMembershipNo(tx: Tx, headName: string): Promise<string> {
+  const letter = membershipLetter(headName);
   await tx.$executeRaw`SELECT pg_advisory_xact_lock(740011)`;
   const rows = await tx.$queryRaw<{ n: number | null }[]>`
-    SELECT MAX(CAST(SUBSTRING("membershipNo" FROM '^MSB-([0-9]+)$') AS INTEGER)) AS n FROM "Family" WHERE "membershipNo" ~ '^MSB-[0-9]+$'`;
+    SELECT MAX(CAST(SUBSTRING("membershipNo" FROM 3) AS INTEGER)) AS n FROM "Family" WHERE "membershipNo" ~ ${'^' + letter + '-[0-9]+$'}`;
   const n = (rows[0]?.n ?? 0) + 1;
-  return `MSB-${String(n).padStart(4, '0')}`;
+  return `${letter}-${String(n).padStart(3, '0')}`;
+}
+
+/** Runs a transaction body, retrying once if it lost a membership-number unique race. */
+export async function retryOnMembershipConflict<T>(fn: () => Promise<T>): Promise<T> {
+  try {
+    return await fn();
+  } catch (e) {
+    const err = e as { code?: string; meta?: { target?: unknown } };
+    if (err.code === 'P2002' && String(err.meta?.target ?? '').includes('membershipNo')) return fn();
+    throw e;
+  }
 }
 
 // ---------- misc ----------
@@ -114,6 +136,20 @@ export function rawPerson(p: PersonWithState) {
     gender: p.gender,
     dob: dayStr(p.dob),
     anniversary: dayStr(p.anniversary),
+    dobDay: p.dobDay,
+    dobMonth: p.dobMonth,
+    anniversaryDay: p.anniversaryDay,
+    anniversaryMonth: p.anniversaryMonth,
+    title: p.title,
+    fatherOrHusbandName: p.fatherOrHusbandName,
+    nativePlace: p.nativePlace,
+    altMobile: p.altMobile,
+    residencePhone: p.residencePhone,
+    nameNote: p.nameNote,
+    professionCategory: p.professionCategory,
+    professionSegment: p.professionSegment,
+    professionSubCategory: p.professionSubCategory,
+    website: p.website,
     mobile: p.mobile,
     email: p.email,
     education: p.education,
@@ -128,11 +164,12 @@ export function rawPerson(p: PersonWithState) {
 }
 
 export const familySummary = (f: {
-  id: number; membershipNo: string | null; zoneId: number | null; zone?: { name: string } | null; addressLine: string | null; area: string | null;
+  id: number; membershipNo: string | null; memberType?: string | null; zoneId: number | null; zone?: { name: string } | null; addressLine: string | null; area: string | null;
   city: string; pincode: string | null; status: string; subscriptionStatus: string; subscriptionValidUntil: Date | null; createdAt: Date;
 }) => ({
   id: f.id,
   membershipNo: f.membershipNo,
+  memberType: f.memberType ?? null,
   zoneId: f.zoneId,
   zone: f.zone?.name ?? null,
   addressLine: f.addressLine,
@@ -175,7 +212,7 @@ export interface NewFamilyInput {
 /** Creates a family with its head (and optional members) inside a transaction; optionally creates the head's login. */
 export async function createFamilyTx(tx: Tx, input: NewFamilyInput) {
   let membershipNo = input.membershipNo ?? null;
-  if (!membershipNo && input.status === 'ACTIVE') membershipNo = await nextMembershipNo(tx);
+  if (!membershipNo && input.status === 'ACTIVE') membershipNo = await nextMembershipNo(tx, input.head.name);
   if (membershipNo && (await tx.family.findUnique({ where: { membershipNo } }))) {
     throw httpError(409, 'DUPLICATE_MEMBERSHIP', `Membership number ${membershipNo} already exists.`);
   }

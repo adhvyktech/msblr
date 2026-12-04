@@ -340,6 +340,36 @@ describe('subscriptions', () => {
   });
 });
 
+describe('lifetime members (LM/PM/HM)', () => {
+  it('are never moved to DUE/EXPIRED by the job and see "lifetime" on the subscription page', async () => {
+    const now = new Date();
+    const day = 86400_000;
+    const fams = await prisma.family.findMany({ where: { status: 'ACTIVE', id: { notIn: [h1.familyId, h2.familyId, h3.familyId] } }, orderBy: { id: 'desc' }, take: 4 });
+    const [lm, pm, hm, am] = fams as [typeof fams[0], typeof fams[0], typeof fams[0], typeof fams[0]];
+    const past = new Date(now.getTime() - 5 * day);
+    for (const [f, t] of [[lm, 'LM'], [pm, 'PM'], [hm, 'HM'], [am, 'AM']] as const) {
+      await prisma.family.update({ where: { id: f.id }, data: { memberType: t, subscriptionStatus: 'ACTIVE', subscriptionValidUntil: past } });
+    }
+    await runSubscriptionStatus(now);
+    for (const f of [lm, pm, hm]) expect((await prisma.family.findUniqueOrThrow({ where: { id: f.id } })).subscriptionStatus).toBe('ACTIVE');
+    expect((await prisma.family.findUniqueOrThrow({ where: { id: am.id } })).subscriptionStatus).toBe('EXPIRED'); // annual members behave as before
+    // null memberType also behaves as before
+    await prisma.family.update({ where: { id: lm.id }, data: { memberType: null } });
+    await runSubscriptionStatus(now);
+    expect((await prisma.family.findUniqueOrThrow({ where: { id: lm.id } })).subscriptionStatus).toBe('EXPIRED');
+    await prisma.family.update({ where: { id: lm.id }, data: { memberType: 'LM', subscriptionStatus: 'ACTIVE' } });
+
+    // the member's subscription page reports lifetime
+    const user = await prisma.user.findFirst({ where: { status: 'ACTIVE', person: { familyId: lm.id, isHead: true } } });
+    if (user) {
+      const l = await login(app, user.mobile);
+      const r = await app.inject({ method: 'GET', url: '/api/subscriptions/mine', headers: bearer(l.token) });
+      expect(r.json().data).toMatchObject({ lifetime: true, memberType: 'LM', status: 'ACTIVE', amount: 0, coveredThisYear: true });
+    }
+    for (const f of [lm, pm, hm, am]) await prisma.family.update({ where: { id: f.id }, data: { memberType: null } });
+  });
+});
+
 describe('subscription status job', () => {
   it('expires, marks due, and sends each reminder once', async () => {
     const day = 86400_000;
