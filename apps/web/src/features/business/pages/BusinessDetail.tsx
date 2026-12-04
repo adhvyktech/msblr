@@ -4,6 +4,7 @@ import { useT } from '@/lib/useT';
 import { useToast, Card, EmptyState, ErrorState, ImageWithFallback, Skeleton, Badge, Button } from '@/components/ui';
 import { catName, useBusiness } from '../api';
 import { ContactActions } from '../components/BusinessCard';
+import { nativeShare } from '@/lib/native';
 
 export default function BusinessDetail() {
   const { t, tc, lang } = useT('business');
@@ -22,6 +23,7 @@ export default function BusinessDetail() {
   const share = async () => {
     const url = window.location.href;
     try {
+      if (await nativeShare({ title: b.name, url })) return;
       if (navigator.share) await navigator.share({ title: b.name, url });
       else { await navigator.clipboard.writeText(url); toast.success(t('detail.linkCopied')); }
     } catch { /* user cancelled */ }

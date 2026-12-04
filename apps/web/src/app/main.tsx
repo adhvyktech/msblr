@@ -1,4 +1,4 @@
-import { StrictMode } from 'react';
+import { StrictMode, Suspense, lazy } from 'react';
 import { createRoot } from 'react-dom/client';
 import { RouterProvider } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -9,6 +9,10 @@ import { ThemeProvider } from './theme';
 import { AuthProvider } from '@/lib/auth';
 import { ToastProvider } from '@/components/ui/Toast';
 import { ApiError } from '@/lib/api';
+import { initNative, isNative } from '@/lib/native';
+
+initNative();
+const NativeShell = isNative ? lazy(() => import('@/components/native/NativeShell')) : null;
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -27,6 +31,7 @@ createRoot(document.getElementById('root')!).render(
         <ToastProvider>
           <AuthProvider>
             <RouterProvider router={router} />
+            {NativeShell ? <Suspense fallback={null}><NativeShell /></Suspense> : null}
           </AuthProvider>
         </ToastProvider>
       </ThemeProvider>

@@ -45,10 +45,10 @@ export default function Profile() {
       <Card className="relative overflow-hidden !p-0">
         <div className="h-20 bg-primary" aria-hidden />
         <div className="-mt-10 px-4 pb-5 sm:px-6">
-          <div className="flex items-end gap-4">
+          <div className="flex items-start gap-4">
             <Avatar name={p.name} src={p.photoUrl} size={80} className="ring-4 ring-surface" />
-            <div className="min-w-0 pb-1">
-              <h1 className="truncate text-xl sm:text-2xl">{p.title ? `${p.title} ` : ''}{p.name}</h1>
+            <div className="mt-11 min-w-0 flex-1">
+              <h1 className="break-words text-xl leading-tight sm:text-2xl">{p.title ? `${p.title} ` : ''}{p.name}</h1>
               <p className="text-sm text-muted">{family.membershipNo}{p.memberType ? ` · ${t(`memberType.${p.memberType}`)}` : ''} · {p.isHead ? t('profile.head') : tf(relationKey(p.relation))}</p>
             </div>
           </div>

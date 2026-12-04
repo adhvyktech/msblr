@@ -9,7 +9,7 @@
     "seeAll": "See all", "continue": "Continue", "yes": "Yes", "no": "No", "clear": "Clear", "apply": "Apply", "export": "Export", "call": "Call",
     "whatsapp": "WhatsApp", "directions": "Directions", "share": "Share", "send": "Send"
   },
-  "nav": { "home": "Home", "members": "Members", "business": "Business", "events": "Events", "trusts": "Trusts", "contacts": "Contacts", "me": "Me", "notifications": "Notifications", "admin": "Admin panel", "overview": "Overview" },
+  "nav": { "home": "Home", "members": "Members", "business": "Business", "events": "Events", "trusts": "Trusts", "contacts": "Contacts", "me": "Me", "notifications": "Notifications", "admin": "Admin panel", "adminShort": "Admin", "overview": "Overview" },
   "groups": { "overview": "Overview", "people": "People", "content": "Content", "control": "Control" },
   "states": {
     "loading": "Loading…", "emptyTitle": "Nothing here yet", "emptyBody": "There is nothing to show right now.",
@@ -26,5 +26,6 @@
   "notFound": { "title": "Page not found", "body": "The page you are looking for does not exist or has moved.", "home": "Go to Home" },
   "toast": { "saved": "Saved", "deleted": "Deleted", "error": "Something went wrong" },
   "menu": { "changePassword": "Change password", "profile": "My profile", "adminPanel": "Admin panel", "memberApp": "Member app", "openMenu": "Open menu", "closeMenu": "Close menu", "account": "Account menu" },
-  "notifications": { "bell": "Notifications", "unread": "{{count}} unread" }
+  "notifications": { "bell": "Notifications", "unread": "{{count}} unread" },
+  "native": { "skip": "Skip", "offline": "You are offline", "exitTitle": "Exit app?", "exitBody": "Do you want to close MSBLR?", "exit": "Exit", "stay": "Stay", "pushTitle": "Stay in the loop", "pushBody": "Get birthday wishes, AGM notices and payment receipts.", "allow": "Allow", "notNow": "Not now" }
 }

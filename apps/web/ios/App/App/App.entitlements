@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Placeholder: needs the Push Notifications capability on the App ID + an APNs key in Firebase. Use "production" for TestFlight/App Store builds. -->
+	<key>aps-environment</key>
+	<string>production</string>
+</dict>
+</plist>

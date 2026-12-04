@@ -5,6 +5,7 @@ import { api, downloadFile } from '@/lib/api';
 import { fmtDate, fmtINR } from '@/lib/format';
 import { Badge, Button, Card, EmptyState, ErrorState, Skeleton, useToast } from '@/components/ui';
 import { useReceipt } from '../api';
+import { nativeShare } from '@/lib/native';
 
 export default function ReceiptView() {
   const { t } = useT('receipts');
@@ -32,6 +33,7 @@ export default function ReceiptView() {
   }
   async function share() {
     try {
+      if (await nativeShare({ title: r.serialNo, text })) return;
       const blob = await api.blob(`/api/receipts/${r.id}/pdf`);
       const file = new File([blob], fileName, { type: 'application/pdf' });
       if (navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file], title: r.serialNo, text }); return; }

@@ -1,0 +1,101 @@
+# Codemagic CI for the Capacitor shell in apps/web (remote-URL mode: loads https://msblr.com).
+# See docs/MOBILE_APP.md for one-time setup (keystore, env groups, App Store Connect key).
+workflows:
+  android-release:
+    name: Android release (AAB + APK)
+    instance_type: linux_x2
+    max_build_duration: 45
+    environment:
+      node: 22
+      java: 21
+      groups:
+        - firebase            # optional: GOOGLE_SERVICES_JSON (base64)
+        # - google_play       # for Play publishing: GCLOUD_SERVICE_ACCOUNT_CREDENTIALS
+      android_signing:
+        - msblr_upload_keystore   # Codemagic keystore reference -> CM_KEYSTORE_PATH / CM_KEYSTORE_PASSWORD / CM_KEY_ALIAS / CM_KEY_PASSWORD
+    scripts:
+      - name: Install dependencies
+        script: npm ci
+      - name: Inject google-services.json (if provided)
+        script: |
+          if [ -n "$GOOGLE_SERVICES_JSON" ]; then
+            echo "$GOOGLE_SERVICES_JSON" | base64 --decode > apps/web/android/app/google-services.json
+          else
+            echo "GOOGLE_SERVICES_JSON not set - building without push"
+          fi
+      - name: Capacitor sync
+        script: cd apps/web && npx cap sync android
+      - name: Set signing config and build
+        script: |
+          cd apps/web/android
+          cat >> local.properties <<EOF
+          sdk.dir=$ANDROID_SDK_ROOT
+          EOF
+          chmod +x gradlew
+          ./gradlew assembleRelease bundleRelease \
+            -Pandroid.injected.signing.store.file="$CM_KEYSTORE_PATH" \
+            -Pandroid.injected.signing.store.password="$CM_KEYSTORE_PASSWORD" \
+            -Pandroid.injected.signing.key.alias="$CM_KEY_ALIAS" \
+            -Pandroid.injected.signing.key.password="$CM_KEY_PASSWORD"
+    artifacts:
+      - apps/web/android/app/build/outputs/**/*.apk
+      - apps/web/android/app/build/outputs/**/*.aab
+    # publishing:
+    #   google_play:
+    #     credentials: $GCLOUD_SERVICE_ACCOUNT_CREDENTIALS
+    #     track: internal
+    #     submit_as_draft: true
+
+  ios-release:
+    name: iOS release (TestFlight)
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    integrations:
+      app_store_connect: msblr_asc
+    environment:
+      node: 22
+      xcode: latest
+      groups:
+        - firebase            # optional: GOOGLE_SERVICE_INFO_PLIST (base64)
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: in.msblr.edirectory
+      vars:
+        BUNDLE_ID: in.msblr.edirectory
+        XCODE_PROJECT: apps/web/ios/App/App.xcodeproj
+        XCODE_SCHEME: App
+    scripts:
+      - name: Install dependencies
+        script: npm ci
+      - name: Inject GoogleService-Info.plist (if provided)
+        script: |
+          if [ -n "$GOOGLE_SERVICE_INFO_PLIST" ]; then
+            echo "$GOOGLE_SERVICE_INFO_PLIST" | base64 --decode > apps/web/ios/App/App/GoogleService-Info.plist
+          else
+            echo "GOOGLE_SERVICE_INFO_PLIST not set - building without Firebase"
+          fi
+      - name: Capacitor sync
+        script: cd apps/web && npx cap sync ios
+      - name: Resolve native dependencies
+        # Capacitor 9 iOS uses Swift Package Manager (no Podfile). Only run pod install if a Podfile exists.
+        script: |
+          cd apps/web/ios/App
+          if [ -f Podfile ]; then pod install; fi
+          xcodebuild -resolvePackageDependencies -project App.xcodeproj -scheme App
+      - name: Bump build number
+        script: |
+          cd apps/web/ios/App
+          LATEST=$(app-store-connect get-latest-testflight-build-number "$APP_STORE_APPLE_ID" 2>/dev/null || echo 0)
+          agvtool new-version -all $((LATEST + 1))
+      - name: Set up code signing
+        script: xcode-project use-profiles --project "$XCODE_PROJECT"
+      - name: Build ipa
+        script: |
+          xcode-project build-ipa --project "$XCODE_PROJECT" --scheme "$XCODE_SCHEME"
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true

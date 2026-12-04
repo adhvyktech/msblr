@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">MSBLR</string>
+    <string name="title_activity_main">MSBLR</string>
+    <string name="package_name">in.msblr.edirectory</string>
+    <string name="custom_url_scheme">in.msblr.edirectory</string>
+</resources>

@@ -96,12 +96,12 @@ export default function Dashboard() {
       <PageHeader title={t('title')} subtitle={fmtDate(new Date(), 'dddd, D MMMM YYYY')} />
 
       {ca?.stale && can('highlights.post', 'events.post') ? (
-        <div role="status" className="mb-5 flex flex-wrap items-center gap-3 rounded-theme border border-warning/40 bg-warning-soft p-4">
+        <div role="status" className="mb-5 flex flex-wrap items-center gap-3 max-sm:flex-col max-sm:items-stretch rounded-theme border border-warning/40 bg-warning-soft p-4">
           <AlertTriangle className="shrink-0 text-warning" size={22} aria-hidden />
           <p className="min-w-0 flex-1 text-[15px]">
             {ca.daysSince === null ? t('alert.never') : t('alert.stale', { days: ca.daysSince, limit: ca.staleDays })}
           </p>
-          <Link to="/admin/highlights" className="inline-flex min-h-[44px] items-center rounded-theme-sm bg-primary px-4 font-semibold text-on-primary hover:bg-primary-2">{t('alert.post')}</Link>
+          <Link to="/admin/highlights" className="inline-flex min-h-[44px] items-center justify-center rounded-theme-sm bg-primary px-4 font-semibold text-on-primary hover:bg-primary-2">{t('alert.post')}</Link>
         </div>
       ) : null}
 

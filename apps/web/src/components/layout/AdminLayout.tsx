@@ -98,7 +98,7 @@ export function AdminLayout() {
       <header className="sticky top-0 z-20 border-b border-line bg-bg/90 backdrop-blur pt-safe">
         <div className="flex h-16 items-center gap-3 px-4 lg:px-8">
           <IconButton icon={Menu} label={t('menu.openMenu')} className="lg:hidden" onClick={() => setOpen(true)} />
-          <div className="flex-1 truncate font-head text-lg lg:hidden" style={{ fontWeight: 'var(--hw)' }}>{t('nav.admin')}</div>
+          <div className="min-w-0 flex-1 whitespace-nowrap font-head text-lg lg:hidden" style={{ fontWeight: 'var(--hw)' }}><span className="sm:hidden">{t('nav.adminShort')}</span><span className="hidden sm:inline">{t('nav.admin')}</span></div>
           <div className="hidden flex-1 lg:block" />
           <LangSwitch />
           <NotificationBell />

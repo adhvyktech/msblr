@@ -10,3 +10,26 @@ coverage/
 .DS_Store
 apps/web/dev-dist/
 uploads*/
+
+# Capacitor native projects (apps/web)
+apps/web/android/local.properties
+apps/web/android/.gradle/
+apps/web/android/build/
+apps/web/android/app/build/
+apps/web/android/capacitor-cordova-android-plugins/
+apps/web/android/app/src/main/assets/public/
+apps/web/android/app/src/main/assets/capacitor.config.json
+apps/web/android/app/src/main/assets/capacitor.plugins.json
+apps/web/android/app/google-services.json
+apps/web/ios/App/Pods/
+apps/web/ios/App/build/
+apps/web/ios/App/App/GoogleService-Info.plist
+apps/web/ios/App/App/public/
+apps/web/ios/App/App/capacitor.config.json
+apps/web/ios/App/App/config.xml
+apps/web/ios/DerivedData/
+*.keystore
+*.jks
+*.p12
+*.p8
+*.mobileprovision
