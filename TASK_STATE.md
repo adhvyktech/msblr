@@ -16,6 +16,7 @@
   - All scope modules built: auth/OTP, members & family & privacy, registration, payments/receipts/subscriptions, business, events/highlights/banners, trusts, contacts, ads & advertisers, notifications & wishes, admin dashboard/approvals/audit/reports/roles/settings.
   - Staff roles land on `/admin` after login (verified live for all 7 demo roles, 2026-11-22); "Member app" switch per tab.
   - 2026-12-04: real member import on production — 1,359 families, 2,654 persons, 1,354 head logins, 1,242 photos (MEMBERS-only); demo data wiped; demo OTP allowlist removed; 0 staff accounts. Backups before (20261204-144517) and after (20261204-151355). Bundle built by Antigravity (`scripts/import-members/build-bundle.mjs`), importer `apps/api/scripts/import-members.ts`; bundle deleted from server.
+  - 2026-12-04: added 12 new members from the Sabha 30-Nov file (now 1,371 families / 2,677 persons); K-089 email NOT changed (typo in source). 15 members missing from the 30-Nov file and B-209/B-210 await Sabha answers. Staff login: email/password at /admin-login (adhvyktech@gmail.com super admin).
   - Public visitor website (landing redesigned in Direction C, about, events, trusts, privacy/terms drafts).
   - API suite 143/143 passing; root typecheck clean (last run 2026-11-19).
   - Deployed to VPS with Docker + Caddy HTTPS; SSH hardened (key-only, no root), ufw, fail2ban; nightly backups 02:15 UTC.
