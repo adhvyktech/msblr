@@ -24,7 +24,7 @@ export function UserPicker({ value, onChange, label, excludeId }: { value: PickU
           <Avatar name={value.name} size={40} />
           <div className="min-w-0 flex-1">
             <p className="truncate font-semibold">{value.name}</p>
-            <p className="truncate text-sm text-muted">{formatMobile(value.mobile)}{value.membershipNo ? ` · ${value.membershipNo}` : ''}</p>
+            <p className="truncate text-sm text-muted">{value.mobile ? formatMobile(value.mobile) : value.email ?? ''}{value.membershipNo ? ` · ${value.membershipNo}` : ''}</p>
           </div>
           <button type="button" onClick={() => { onChange(null); setQ(''); }} aria-label={t('picker.change')} className="grid h-11 w-11 place-items-center rounded-full hover:bg-ink/10"><X size={18} aria-hidden /></button>
         </div>
@@ -45,7 +45,7 @@ export function UserPicker({ value, onChange, label, excludeId }: { value: PickU
               <li key={u.id}>
                 <button type="button" onClick={() => onChange(u)} className="flex min-h-[56px] w-full items-center gap-3 px-3 py-2 text-left hover:bg-accent-soft">
                   <Avatar name={u.name} size={36} />
-                  <span className="min-w-0"><span className="block truncate font-semibold">{u.name}</span><span className="block truncate text-sm text-muted">{formatMobile(u.mobile)}{u.membershipNo ? ` · ${u.membershipNo}` : ''}</span></span>
+                  <span className="min-w-0"><span className="block truncate font-semibold">{u.name}</span><span className="block truncate text-sm text-muted">{u.mobile ? formatMobile(u.mobile) : u.email ?? ''}{u.membershipNo ? ` · ${u.membershipNo}` : ''}</span></span>
                 </button>
               </li>
             ))}

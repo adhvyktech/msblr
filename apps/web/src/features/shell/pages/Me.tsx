@@ -30,7 +30,7 @@ export default function Me() {
         <Avatar name={me.user.name} src={me.person?.photoUrl} size={64} />
         <div className="min-w-0 flex-1">
           <h2 className="truncate text-xl">{me.user.name}</h2>
-          <p className="text-muted">{formatMobile(me.user.mobile)}</p>
+          <p className="text-muted">{me.user.mobile ? formatMobile(me.user.mobile) : me.user.email}</p>
           {f ? (
             <p className="mt-1 text-sm text-muted">
               {f.membershipNo}{f.zone ? ` · ${f.zone}` : ''} · {me.isHead ? t('me.head') : t('me.member')}

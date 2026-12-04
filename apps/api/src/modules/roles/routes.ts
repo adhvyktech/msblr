@@ -32,7 +32,7 @@ async function resolveUser(o: { userId?: number; mobile?: string }, tx: Tx | typ
   if (u.status !== 'ACTIVE') throw httpError(409, 'USER_DISABLED', 'This user account is disabled.');
   return u;
 }
-const userLabel = (u: { displayName: string | null; mobile: string; person: { name: string } | null }) => u.displayName ?? u.person?.name ?? u.mobile;
+const userLabel = (u: { displayName: string | null; mobile: string | null; email?: string | null; person: { name: string } | null }) => u.displayName ?? u.person?.name ?? u.mobile ?? u.email ?? 'User';
 
 async function superAdminHolders(tx: Tx | typeof prisma = prisma) {
   const rows = await tx.userRole.findMany({ where: { role: { name: 'super_admin' }, user: { status: 'ACTIVE' } }, select: { userId: true } });
@@ -80,6 +80,7 @@ const routes: FastifyPluginAsync = async (app) => {
         userId: u.id,
         name: userLabel(u),
         mobile: u.mobile,
+        email: u.email,
         membershipNo: u.person?.family.membershipNo ?? null,
         status: u.status,
         lastLoginAt: u.lastLoginAt,
@@ -172,6 +173,7 @@ const routes: FastifyPluginAsync = async (app) => {
         OR: [
           ...(digits ? [{ mobile: { contains: digits } }] : []),
           { displayName: { contains: q, mode: 'insensitive' } },
+          { email: { contains: q.toLowerCase() } },
           { person: { name: { contains: q, mode: 'insensitive' } } },
           { person: { family: { membershipNo: { contains: q, mode: 'insensitive' } } } },
         ],
@@ -180,7 +182,7 @@ const routes: FastifyPluginAsync = async (app) => {
       orderBy: { id: 'asc' },
       include: { person: { select: { name: true, family: { select: { membershipNo: true } } } } },
     });
-    return { data: users.map((u) => ({ id: u.id, name: userLabel(u), mobile: u.mobile, membershipNo: u.person?.family.membershipNo ?? null })) };
+    return { data: users.map((u) => ({ id: u.id, name: userLabel(u), mobile: u.mobile, email: u.email, membershipNo: u.person?.family.membershipNo ?? null })) };
   });
 };
 export default routes;

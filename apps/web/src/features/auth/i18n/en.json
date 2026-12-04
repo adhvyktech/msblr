@@ -8,7 +8,23 @@
   "registerLink": "Register your family",
   "enterOtp": "Enter OTP",
   "sentTo": "Sent to {{mobile}}",
-  "change": "Change number",
+  "change": {
+    "title": "Change password",
+    "current": "Current password",
+    "new": "New password",
+    "confirm": "Confirm new password",
+    "policy": "At least 12 characters, with at least one letter and one digit.",
+    "otherSessions": "You will stay signed in here. Other devices will be signed out.",
+    "submit": "Change password",
+    "success": "Password changed. Other devices have been signed out.",
+    "errors": {
+      "currentRequired": "Enter your current password.",
+      "policy": "Password must be 12 to 128 characters with at least one letter and one digit.",
+      "same": "New password must be different from the current one.",
+      "mismatch": "The two passwords do not match.",
+      "wrongCurrent": "Current password is incorrect."
+    }
+  },
   "digit": "OTP digit {{n}}",
   "resendIn": "Resend OTP in {{time}}",
   "didntGet": "Didn't get the code?",
@@ -16,8 +32,38 @@
   "keepLoggedIn": "Keep me logged in on this phone",
   "keepLoggedInHint": "Skip the OTP on this device for 30 days",
   "verify": "Verify and log in",
-  "errors": { "generic": "Something went wrong. Please try again.", "invalidMobile": "Enter a valid 10-digit mobile number" },
-  "notRegistered": { "title": "This number is not registered", "body": "We could not find this mobile number in the Sabha directory. If your family is not yet a member, please register first." },
-  "loginPending": { "title": "Login not active yet", "body": "{{name}} is a family member under {{head}} ({{no}}). The head of the family needs to request a login for you, and the Sabha will approve it." },
-  "regPending": { "title": "Registration under review", "body": "Your family registration has been received and is waiting for approval. You can log in once the Sabha approves it." }
+  "errors": {
+    "generic": "Something went wrong. Please try again.",
+    "invalidMobile": "Enter a valid 10-digit mobile number"
+  },
+  "notRegistered": {
+    "title": "This number is not registered",
+    "body": "We could not find this mobile number in the Sabha directory. If your family is not yet a member, please register first."
+  },
+  "loginPending": {
+    "title": "Login not active yet",
+    "body": "{{name}} is a family member under {{head}} ({{no}}). The head of the family needs to request a login for you, and the Sabha will approve it."
+  },
+  "regPending": {
+    "title": "Registration under review",
+    "body": "Your family registration has been received and is waiting for approval. You can log in once the Sabha approves it."
+  },
+  "admin": {
+    "title": "Staff sign in",
+    "help": "For Sabha office staff only. Members should log in with their mobile number.",
+    "email": "Email",
+    "password": "Password",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "keepSignedIn": "Keep me signed in on this device",
+    "keepSignedInHint": "Stay signed in on this device for 30 days",
+    "signIn": "Sign in",
+    "errors": {
+      "empty": "Enter your email and password.",
+      "invalid": "Incorrect email or password.",
+      "locked": "Too many failed attempts. Try again in {{count}} minute.",
+      "locked_other": "Too many failed attempts. Try again in {{count}} minutes.",
+      "rate": "Too many sign-in attempts. Please wait a few minutes and try again."
+    }
+  }
 }

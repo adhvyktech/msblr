@@ -1,5 +1,6 @@
 import crypto from 'node:crypto';
 import type { FastifyPluginAsync, FastifyReply } from 'fastify';
+import { z } from 'zod';
 import { otpRequestSchema, otpVerifySchema, refreshSchema } from '@msblr/shared';
 import { prisma } from '../../lib/prisma';
 import { env, isProd } from '../../lib/env';
@@ -8,8 +9,14 @@ import { httpError } from '../../lib/errors';
 import { audit } from '../../lib/audit';
 import { getSmsProvider, DEV_OTP, otpBypassFor, otpCodeFor } from '../../lib/sms';
 import {
-  ACCESS_TTL_SEC, REFRESH_COOKIE, authenticate, createSession, hashToken, loadAuthUser, rotateRefresh, signAccess,
+  ACCESS_TTL_SEC, REFRESH_COOKIE, authenticate, createSession, hashToken, loadAuthUser, requireStaff, rotateRefresh, signAccess,
 } from '../../lib/auth';
+import { burnPasswordTime, hashPassword, passwordPolicyError, verifyPassword } from '../../lib/password';
+
+const MAX_PASSWORD_FAILS = 5;
+const LOCK_MS = 15 * 60_000;
+const passwordLoginSchema = z.object({ email: z.string().trim().min(3).max(254), password: z.string().min(1).max(1024), trustDevice: z.boolean().optional() });
+const passwordChangeSchema = z.object({ currentPassword: z.string().min(1).max(1024), newPassword: z.string().min(1).max(1024) });
 
 const OTP_TTL_MS = 5 * 60_000;
 const MAX_ATTEMPTS = 5;
@@ -115,6 +122,67 @@ const routes: FastifyPluginAsync = async (app) => {
         user: { id: u.id, name: u.name, mobile: u.mobile, roles: u.roles, isStaff: u.isStaff, isHead: u.isHead, language: u.language },
       },
     };
+  });
+
+  // ---------- staff email + password login (hidden /admin-login page) ----------
+  app.post('/password/login', { config: { rateLimit: { max: 5, timeWindow: '15 minutes' } } }, async (req, reply) => {
+    const b = parse(passwordLoginSchema, req.body);
+    const email = b.email.trim().toLowerCase();
+    const invalid = () => httpError(401, 'INVALID_CREDENTIALS', 'Incorrect email or password.');
+    const user = await prisma.user.findUnique({ where: { email }, include: { roles: { include: { role: { select: { isStaff: true } } } } } });
+    const eligible = !!user && !!user.passwordHash && user.status === 'ACTIVE' && user.roles.some((r) => r.role.isStaff);
+    if (!user || !eligible) {
+      await burnPasswordTime(b.password);
+      await audit(req, { action: 'auth.login_failed', entity: 'user', summary: `Failed password sign-in for ${email}`, actor: { userId: null, name: email } });
+      throw invalid();
+    }
+    if (user.lockedUntil && user.lockedUntil > new Date()) {
+      const mins = Math.max(1, Math.ceil((user.lockedUntil.getTime() - Date.now()) / 60_000));
+      await audit(req, { action: 'auth.login_failed', entity: 'user', entityId: user.id, summary: `Sign-in attempt while locked for ${email}`, actor: { userId: null, name: email } });
+      throw httpError(429, 'ACCOUNT_LOCKED', `Too many failed attempts. Try again in ${mins} minute${mins > 1 ? 's' : ''}.`, { retryAfterMin: mins });
+    }
+    const ok = await verifyPassword(b.password, user.passwordHash);
+    if (!ok) {
+      const upd = await prisma.user.update({ where: { id: user.id }, data: { failedLogins: { increment: 1 } }, select: { failedLogins: true } });
+      if (upd.failedLogins >= MAX_PASSWORD_FAILS) {
+        await prisma.user.update({ where: { id: user.id }, data: { failedLogins: 0, lockedUntil: new Date(Date.now() + LOCK_MS) } });
+      }
+      await audit(req, { action: 'auth.login_failed', entity: 'user', entityId: user.id, summary: `Failed password sign-in for ${email}`, actor: { userId: null, name: email } });
+      throw invalid();
+    }
+    const s = await createSession(user.id, { trustDevice: b.trustDevice, deviceName: (req.headers['user-agent'] as string | undefined)?.slice(0, 80), platform: 'web' });
+    await prisma.user.update({ where: { id: user.id }, data: { lastLoginAt: new Date(), failedLogins: 0, lockedUntil: null } });
+    const u = (await loadAuthUser(user.id, s.sessionId))!;
+    const accessToken = signAccess(u, s.sessionId);
+    await audit(req, { action: 'auth.login', entity: 'user', entityId: user.id, summary: `${u.name} signed in (password)`, actor: { userId: u.id, name: u.name, role: u.roles.join(',') } });
+    setRefreshCookie(reply, s.refreshToken, s.expiresAt, s.persistent);
+    return {
+      data: {
+        accessToken,
+        expiresIn: ACCESS_TTL_SEC,
+        user: { id: u.id, name: u.name, mobile: u.mobile, email: u.email, hasPassword: u.hasPassword, roles: u.roles, isStaff: u.isStaff, isHead: u.isHead, language: u.language },
+      },
+    };
+  });
+
+  app.post('/password/change', { preHandler: requireStaff, config: { rateLimit: { max: 10, timeWindow: '15 minutes' } } }, async (req) => {
+    const b = parse(passwordChangeSchema, req.body);
+    const user = await prisma.user.findUnique({ where: { id: req.user.id }, select: { passwordHash: true } });
+    if (!user?.passwordHash) throw httpError(400, 'NO_PASSWORD', 'This account does not use a password.');
+    if (!(await verifyPassword(b.currentPassword, user.passwordHash))) throw httpError(400, 'WRONG_PASSWORD', 'Current password is incorrect.');
+    const policy = passwordPolicyError(b.newPassword);
+    if (policy) throw httpError(400, 'WEAK_PASSWORD', policy);
+    if (b.newPassword === b.currentPassword) throw httpError(400, 'WEAK_PASSWORD', 'New password must be different from the current one.');
+    const passwordHash = await hashPassword(b.newPassword);
+    await prisma.$transaction(async (tx) => {
+      await tx.user.update({ where: { id: req.user.id }, data: { passwordHash, passwordChangedAt: new Date(), failedLogins: 0, lockedUntil: null } });
+      await tx.session.updateMany({
+        where: { userId: req.user.id, revokedAt: null, ...(req.user.sessionId ? { id: { not: req.user.sessionId } } : {}) },
+        data: { revokedAt: new Date() },
+      });
+      await audit(req, { action: 'auth.password_change', entity: 'user', entityId: req.user.id, summary: `${req.user.name} changed their password` }, tx);
+    });
+    return { data: { ok: true } };
   });
 
   app.post('/refresh', { config: { rateLimit: { max: 60, timeWindow: '1 minute' } } }, async (req, reply) => {

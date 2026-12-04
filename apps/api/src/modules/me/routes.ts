@@ -35,7 +35,7 @@ const routes: FastifyPluginAsync = async (app) => {
     }
     return {
       data: {
-        user: { id: u.id, name: u.name, mobile: u.mobile, language: u.language, advertiserId: u.advertiserId },
+        user: { id: u.id, name: u.name, mobile: u.mobile, email: u.email, hasPassword: u.hasPassword, language: u.language, advertiserId: u.advertiserId },
         roles: u.roles,
         perms: u.perms,
         zoneIds: u.zoneIds,

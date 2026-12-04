@@ -33,7 +33,7 @@ export function StaffTab() {
   });
 
   const open = (user: StaffUser | null) => {
-    setAssign({ user: user ? { id: user.userId, name: user.name, mobile: user.mobile, membershipNo: user.membershipNo } : null });
+    setAssign({ user: user ? { id: user.userId, name: user.name, mobile: user.mobile, email: user.email, membershipNo: user.membershipNo } : null });
     setRoleName('');
     setZoneId('');
   };
@@ -41,7 +41,7 @@ export function StaffTab() {
   const cols: Column<StaffUser>[] = [
     {
       key: 'name', header: t('staff.person'),
-      render: (u) => (<div><div className="font-semibold">{u.name}</div><div className="text-xs text-muted">{formatMobile(u.mobile)}{u.membershipNo ? ` · ${u.membershipNo}` : ''}</div></div>),
+      render: (u) => (<div><div className="font-semibold">{u.name}</div><div className="text-xs text-muted">{u.mobile ? formatMobile(u.mobile) : u.email ?? ''}{u.membershipNo ? ` · ${u.membershipNo}` : ''}</div></div>),
     },
     {
       key: 'roles', header: t('staff.roles'),

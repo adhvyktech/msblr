@@ -227,7 +227,12 @@ model PrivacySetting {
 
 model User {
   id           Int          @id @default(autoincrement())
-  mobile       String       @unique
+  mobile       String?      @unique
+  email        String?      @unique // staff password login; stored lowercase
+  passwordHash String?
+  failedLogins Int          @default(0)
+  lockedUntil  DateTime?
+  passwordChangedAt DateTime?
   personId     Int?         @unique
   person       Person?      @relation(fields: [personId], references: [id])
   advertiserId Int?         @unique

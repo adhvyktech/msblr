@@ -34,8 +34,8 @@ const serialNum = (s: string) => Number(s.split('/')[2]);
 
 async function headFor(familyId: number): Promise<Head> {
   const p = await prisma.person.findFirstOrThrow({ where: { familyId, isHead: true }, include: { user: true } });
-  const l = await login(app, p.user!.mobile);
-  return { token: l.token, familyId, mobile: p.user!.mobile, userId: p.user!.id };
+  const l = await login(app, p.user!.mobile!);
+  return { token: l.token, familyId, mobile: p.user!.mobile!, userId: p.user!.id };
 }
 
 beforeAll(async () => {
@@ -362,7 +362,7 @@ describe('lifetime members (LM/PM/HM)', () => {
     // the member's subscription page reports lifetime
     const user = await prisma.user.findFirst({ where: { status: 'ACTIVE', person: { familyId: lm.id, isHead: true } } });
     if (user) {
-      const l = await login(app, user.mobile);
+      const l = await login(app, user.mobile!);
       const r = await app.inject({ method: 'GET', url: '/api/subscriptions/mine', headers: bearer(l.token) });
       expect(r.json().data).toMatchObject({ lifetime: true, memberType: 'LM', status: 'ACTIVE', amount: 0, coveredThisYear: true });
     }

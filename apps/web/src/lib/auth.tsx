@@ -13,7 +13,7 @@ export interface PublicPerson {
   memberType?: string | null;
 }
 export interface Me {
-  user: { id: number; name: string; mobile: string; language: 'en' | 'hi'; advertiserId: number | null };
+  user: { id: number; name: string; mobile: string | null; email?: string | null; hasPassword?: boolean; language: 'en' | 'hi'; advertiserId: number | null };
   roles: string[];
   perms: string[];
   zoneIds: number[];
@@ -36,6 +36,7 @@ interface AuthCtx {
   can: (...perms: string[]) => boolean;
   requestOtp: (mobile: string) => Promise<{ expiresInSec: number; resendAfterSec: number }>;
   verifyOtp: (mobile: string, code: string, trustDevice: boolean) => Promise<Me>;
+  passwordLogin: (email: string, password: string, trustDevice: boolean) => Promise<Me>;
   logout: () => Promise<void>;
   reloadMe: () => Promise<void>;
   setLanguage: (l: 'en' | 'hi') => Promise<void>;
@@ -82,6 +83,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     requestOtp: (mobile) => api.post('/api/auth/otp/request', { mobile }),
     verifyOtp: async (mobile, code, trustDevice) => {
       const r = await api.post<{ accessToken: string }>('/api/auth/otp/verify', { mobile, code, trustDevice });
+      setAccessToken(r.accessToken);
+      return loadMe();
+    },
+    passwordLogin: async (email, password, trustDevice) => {
+      const r = await api.post<{ accessToken: string }>('/api/auth/password/login', { email, password, trustDevice });
       setAccessToken(r.accessToken);
       return loadMe();
     },

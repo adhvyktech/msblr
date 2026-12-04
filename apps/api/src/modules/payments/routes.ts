@@ -63,7 +63,7 @@ const include = {
 } satisfies Prisma.PaymentInclude;
 type PaymentRow = Prisma.PaymentGetPayload<{ include: typeof include }>;
 
-function shape(p: PaymentRow, payers: Map<number, { name: string; mobile: string }>) {
+function shape(p: PaymentRow, payers: Map<number, { name: string; mobile: string | null }>) {
   const payer = p.payerUserId ? payers.get(p.payerUserId) : undefined;
   const headName = p.family?.persons[0]?.name ?? null;
   return {
@@ -90,8 +90,8 @@ function shape(p: PaymentRow, payers: Map<number, { name: string; mobile: string
 }
 async function payerMap(rows: PaymentRow[]) {
   const ids = [...new Set(rows.map((r) => r.payerUserId).filter((x): x is number => !!x))];
-  const users = ids.length ? await prisma.user.findMany({ where: { id: { in: ids } }, select: { id: true, displayName: true, mobile: true, person: { select: { name: true } } } }) : [];
-  return new Map(users.map((u) => [u.id, { name: u.displayName ?? u.person?.name ?? u.mobile, mobile: u.mobile }]));
+  const users = ids.length ? await prisma.user.findMany({ where: { id: { in: ids } }, select: { id: true, displayName: true, mobile: true, email: true, person: { select: { name: true } } } }) : [];
+  return new Map(users.map((u) => [u.id, { name: u.displayName ?? u.person?.name ?? u.mobile ?? u.email ?? "User", mobile: u.mobile }]));
 }
 
 /** Users to notify about a payment: the payer, or (if unknown) the family head. */

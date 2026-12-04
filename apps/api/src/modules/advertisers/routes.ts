@@ -103,7 +103,7 @@ const routes: FastifyPluginAsync = async (app) => {
     const role = await prisma.role.findUnique({ where: { name: 'advertiser' } });
     const adv = await prisma.$transaction(async (tx) => {
       const a = await tx.advertiser.create({
-        data: { name: b.name ?? bizName ?? p.name, contactPerson: p.name, mobile: req.user.mobile, email: p.email, memberFamilyId: req.user.familyId },
+        data: { name: b.name ?? bizName ?? p.name, contactPerson: p.name, mobile: req.user.mobile ?? p.mobile ?? '', email: p.email, memberFamilyId: req.user.familyId },
       });
       await tx.user.update({ where: { id: req.user.id }, data: { advertiserId: a.id } });
       if (role) await tx.userRole.create({ data: { userId: req.user.id, roleId: role.id } });

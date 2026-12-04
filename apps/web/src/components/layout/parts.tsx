@@ -2,7 +2,7 @@ import { setMemberView } from '@/lib/viewMode';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { Bell, LayoutDashboard, LogOut, Smartphone, User } from 'lucide-react';
+import { Bell, KeyRound, LayoutDashboard, LogOut, Smartphone, User } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
@@ -78,11 +78,12 @@ export function AvatarMenu({ inAdmin = false }: { inAdmin?: boolean }) {
         <div role="menu" className="absolute right-0 top-12 z-50 w-64 animate-[pop-in_.15s] overflow-hidden rounded-theme-sm border border-line bg-surface py-1 shadow-pop">
           <div className="border-b border-line px-4 py-3">
             <p className="truncate font-semibold">{me?.user.name}</p>
-            <p className="truncate text-sm text-muted">{me?.family?.membershipNo ?? me?.user.mobile}</p>
+            <p className="truncate text-sm text-muted">{me?.family?.membershipNo ?? me?.user.mobile ?? me?.user.email}</p>
           </div>
           <Link role="menuitem" to="/me" className={item} onClick={() => setOpen(false)}><User size={18} aria-hidden />{t('menu.profile')}</Link>
           {isStaff && !inAdmin ? <Link role="menuitem" to="/admin" className={item} onClick={() => { setMemberView(false); setOpen(false); }}><LayoutDashboard size={18} aria-hidden />{t('menu.adminPanel')}</Link> : null}
           {inAdmin ? <Link role="menuitem" to="/" className={item} onClick={() => { setMemberView(true); setOpen(false); }}><Smartphone size={18} aria-hidden />{t('menu.memberApp')}</Link> : null}
+          {me?.user.hasPassword ? <Link role="menuitem" to="/admin/account/password" className={item} onClick={() => setOpen(false)}><KeyRound size={18} aria-hidden />{t('menu.changePassword')}</Link> : null}
           <button role="menuitem" type="button" className={cn(item, 'text-danger')} onClick={async () => { setOpen(false); setMemberView(false); await logout(); nav('/login', { replace: true }); }}>
             <LogOut size={18} aria-hidden />{t('actions.logout')}
           </button>

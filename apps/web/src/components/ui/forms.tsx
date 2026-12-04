@@ -32,8 +32,8 @@ const border = (error?: string) => (error ? 'border-danger' : 'border-line');
 
 export interface BaseFieldProps { label?: ReactNode; hint?: ReactNode; error?: string; required?: boolean; wrapperClassName?: string }
 
-export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement> & BaseFieldProps & { leftIcon?: LucideIcon }>(function Input(
-  { label, hint, error, required, wrapperClassName, className, id, leftIcon: Icon, ...rest }, ref,
+export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement> & BaseFieldProps & { leftIcon?: LucideIcon; rightSlot?: ReactNode }>(function Input(
+  { label, hint, error, required, wrapperClassName, className, id, leftIcon: Icon, rightSlot, ...rest }, ref,
 ) {
   const auto = useId();
   const fid = id ?? auto;
@@ -43,8 +43,9 @@ export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputE
         {Icon ? <Icon size={18} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" aria-hidden /> : null}
         <input
           ref={ref} id={fid} required={required} aria-invalid={!!error || undefined} aria-describedby={error ? `${fid}-err` : hint ? `${fid}-hint` : undefined}
-          className={cn(control, border(error), Icon && 'pl-10', className)} {...rest}
+          className={cn(control, border(error), Icon && 'pl-10', rightSlot && 'pr-12', className)} {...rest}
         />
+        {rightSlot ? <div className="absolute inset-y-0 right-1 flex items-center">{rightSlot}</div> : null}
       </div>
     </Field>
   );

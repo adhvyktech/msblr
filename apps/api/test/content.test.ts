@@ -30,7 +30,7 @@ beforeAll(async () => {
     where: { isHead: true, familyId: { not: rameshFamilyId }, family: { status: 'ACTIVE' }, user: { isNot: null } },
     include: { user: true },
   });
-  headBMobile = headB.user!.mobile;
+  headBMobile = headB.user!.mobile!;
   headBFamilyId = headB.familyId;
   tokens.headB = (await login(app, headBMobile)).token;
 });

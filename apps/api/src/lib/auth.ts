@@ -8,7 +8,9 @@ import { httpError } from './errors';
 export interface AuthUser {
   id: number;
   name: string;
-  mobile: string;
+  mobile: string | null;
+  email: string | null;
+  hasPassword: boolean;
   personId: number | null;
   familyId: number | null;
   advertiserId: number | null;
@@ -76,8 +78,10 @@ export async function loadAuthUser(userId: number, sessionId?: string): Promise<
   if (user.advertiserId) roles.add('advertiser');
   return {
     id: user.id,
-    name: user.displayName ?? user.person?.name ?? user.mobile,
+    name: user.displayName ?? user.person?.name ?? user.mobile ?? user.email ?? 'Staff',
     mobile: user.mobile,
+    email: user.email,
+    hasPassword: !!user.passwordHash,
     personId: user.personId,
     familyId: user.person?.familyId ?? null,
     advertiserId: user.advertiserId,
