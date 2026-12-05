@@ -13,6 +13,7 @@ import { APP_MODE } from '@/lib/appMode';
 import { initNative, isNative } from '@/lib/native';
 
 initNative();
+if (APP_MODE) document.querySelector('meta[name=viewport]')?.setAttribute('content', 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover');
 if (APP_MODE && 'serviceWorker' in navigator) void navigator.serviceWorker.getRegistrations().then((rs) => rs.forEach((r) => void r.unregister()));
 const NativeShell = isNative ? lazy(() => import('@/components/native/NativeShell')) : null;
 

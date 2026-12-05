@@ -59,7 +59,7 @@ export default function Me() {
 
       <Card padded={false} className="mb-5 overflow-hidden">
         <ul>
-          {LINKS.filter((l) => (l.key === 'family' || l.key === 'privacy' || l.key === 'subscription') ? !!f : true).map(({ to, key, icon: Icon }) => (
+          {LINKS.filter((l) => (l.key === 'family' || l.key === 'privacy' || l.key === 'subscription') ? !!f : (l.key === 'business' || l.key === 'advertise') ? !!f : true).map(({ to, key, icon: Icon }) => (
             <li key={to} className="border-b border-line last:border-0">
               <Link to={to} className="flex min-h-[56px] items-center gap-3 px-4 hover:bg-ink/5">
                 <span className="grid h-10 w-10 place-items-center rounded-xl bg-accent-soft text-accent"><Icon size={20} aria-hidden /></span>

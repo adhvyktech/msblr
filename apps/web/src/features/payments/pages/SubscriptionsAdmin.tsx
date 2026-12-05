@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { CalendarClock, CheckCircle2, Hourglass, Pencil, TimerOff } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useT } from '@/lib/useT';
-import { fmtDate, fmtNumber } from '@/lib/format';
+import { fmtDate, fmtNumber, formatMobile } from '@/lib/format';
 import {
   Button, ChipGroup, DateInput, ErrorState, FilterBar, Modal, PageHeader, Pagination, SearchInput, Select, StatCard, StatusBadge, Table, Textarea, useToast, type Column,
 } from '@/components/ui';
@@ -62,7 +62,7 @@ export default function SubscriptionsAdmin() {
 
   const cols: Column<FamilySub>[] = [
     { key: 'no', mobile: 'subtitle', header: t('subs.colNo'), render: (r) => <span className="font-semibold">{r.membershipNo ?? '—'}</span> },
-    { key: 'head', mobile: 'title', header: t('subs.colHead'), render: (r) => <div><div className="font-semibold">{r.headName ?? '—'}</div><div className="text-xs text-muted">{r.headMobile ?? ''}</div></div> },
+    { key: 'head', mobile: 'title', header: t('subs.colHead'), render: (r) => <div><div className="font-semibold">{r.headName ?? '—'}</div><div className="text-xs text-muted">{formatMobile(r.headMobile)}</div></div> },
     { key: 'zone', header: t('subs.colZone'), render: (r) => r.zone ?? '—', hideOnMobile: true },
     { key: 'status', mobile: 'badge', header: t('subs.colStatus'), render: (r) => <StatusBadge status={r.status} /> },
     { key: 'until', header: t('subs.colUntil'), render: (r) => <span className="whitespace-nowrap">{fmtDate(r.validUntil)}</span>, hideOnMobile: true },

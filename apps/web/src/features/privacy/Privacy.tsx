@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { AtSign, Briefcase, Cake, Heart, Image as ImageIcon, MapPin, MessageCircle, Phone, type LucideIcon } from 'lucide-react';
-import { Card, ChipGroup, ErrorState, PageHeader, Skeleton, Toggle, useToast } from '@/components/ui';
+import { useAuth } from '@/lib/auth';
+import { Card, ChipGroup, EmptyState, ErrorState, PageHeader, Skeleton, Toggle, useToast } from '@/components/ui';
 import { api } from '@/lib/api';
 import { useMyFamily, type PrivacyMap } from '@/features/family/api';
 
@@ -19,6 +20,8 @@ const FIELDS: { key: keyof PrivacyMap; icon: LucideIcon }[] = [
 
 export default function Privacy() {
   const { t } = useTranslation('privacy');
+  const { t: tc } = useTranslation('common');
+  const { me } = useAuth();
   const toast = useToast();
   const qc = useQueryClient();
   const q = useMyFamily();
@@ -32,6 +35,7 @@ export default function Privacy() {
     if (q.data && personId === null) setPersonId(q.data.myPersonId ?? q.data.persons[0]?.id ?? null);
   }, [q.data, personId]);
 
+  if (!me?.family) return <EmptyState title={tc('states.noFamilyTitle')} description={tc('states.noFamilyBody')} />;
   if (q.isLoading) return <div className="mx-auto max-w-xl space-y-3"><Skeleton className="h-10 w-56" /><Skeleton className="h-12" /><Skeleton className="h-72" /></div>;
   if (q.isError || !q.data) return <ErrorState onRetry={() => void q.refetch()} />;
   const { persons, canEdit } = q.data;

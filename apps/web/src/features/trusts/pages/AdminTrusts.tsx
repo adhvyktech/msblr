@@ -98,17 +98,17 @@ export default function AdminTrusts() {
         <ul className="grid gap-3">
           {q.data!.map((tr, i) => (
             <li key={tr.id}>
-              <Card className="flex items-center gap-3">
-                <div className="flex flex-col">
-                  <IconButton icon={ArrowUp} label={t('admin.moveUp')} size="sm" disabled={i === 0 || reorder.isPending} onClick={() => move(i, -1)} />
-                  <IconButton icon={ArrowDown} label={t('admin.moveDown')} size="sm" disabled={i === q.data!.length - 1 || reorder.isPending} onClick={() => move(i, 1)} />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <h2 className="truncate text-base">{tr.name}</h2>
+              <Card className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                <div className="min-w-0 basis-full sm:flex-1 sm:basis-0">
+                  <h2 className="break-words text-base">{tr.name}</h2>
                   <p className="text-sm text-muted">{t('admin.attachmentCount', { count: tr.attachments.length })}</p>
                 </div>
-                <Button size="sm" variant="outline" icon={Pencil} onClick={() => setEditing(tr.id)} aria-label={`${t('admin.edit')} ${tr.name}`}>{t('admin.edit')}</Button>
-                <IconButton icon={Trash2} label={`${t('admin.delete')} ${tr.name}`} className="text-danger" onClick={() => setDel(tr)} />
+                <div className="flex items-center gap-1.5">
+                  <IconButton icon={ArrowUp} label={t('admin.moveUp')} size="sm" disabled={i === 0 || reorder.isPending} onClick={() => move(i, -1)} />
+                  <IconButton icon={ArrowDown} label={t('admin.moveDown')} size="sm" disabled={i === q.data!.length - 1 || reorder.isPending} onClick={() => move(i, 1)} />
+                  <Button size="sm" variant="outline" icon={Pencil} onClick={() => setEditing(tr.id)} aria-label={`${t('admin.edit')} ${tr.name}`}>{t('admin.edit')}</Button>
+                  <IconButton icon={Trash2} label={`${t('admin.delete')} ${tr.name}`} className="text-danger" onClick={() => setDel(tr)} />
+                </div>
               </Card>
             </li>
           ))}

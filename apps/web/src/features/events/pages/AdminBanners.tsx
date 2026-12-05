@@ -103,27 +103,29 @@ export default function AdminBanners() {
         <ol className="grid gap-3">
           {q.data!.map((b, i) => (
             <li key={b.id}>
-              <Card className="flex flex-wrap items-center gap-3">
-                <div className="flex flex-col">
-                  <IconButton icon={ArrowUp} label={t('admin.moveUp')} size="sm" disabled={i === 0 || reorder.isPending} onClick={() => move(i, -1)} />
-                  <IconButton icon={ArrowDown} label={t('admin.moveDown')} size="sm" disabled={i === q.data!.length - 1 || reorder.isPending} onClick={() => move(i, 1)} />
-                </div>
-                <div className="h-16 w-28 shrink-0 overflow-hidden rounded-lg bg-gradient-to-br from-primary via-primary-2 to-accent">
+              <Card className="grid gap-3 sm:flex sm:flex-wrap sm:items-center">
+                <div className="aspect-video w-full overflow-hidden rounded-lg bg-gradient-to-br from-primary via-primary-2 to-accent sm:aspect-auto sm:h-16 sm:w-28 sm:shrink-0">
                   {b.url && b.mime?.startsWith('image/') ? <img src={fileSrc(b.url)} alt="" className="h-full w-full object-cover" /> : null}
                   {b.url && b.mime?.startsWith('video/') ? <video src={fileSrc(b.url)} className="h-full w-full object-cover" muted /> : null}
                 </div>
-                <div className="min-w-0 flex-1">
+                <div className="min-w-0 sm:flex-1">
                   <div className="flex flex-wrap items-center gap-1.5">
                     <Badge tone="info">{t(`bannerKinds.${b.kind}`)}</Badge>
                     <Badge tone={b.showing ? 'success' : 'neutral'}>{b.showing ? t('admin.showing') : b.active ? t('admin.scheduled') : t('admin.off')}</Badge>
                   </div>
-                  <div className="mt-1 truncate font-semibold">{b.title ?? '—'}</div>
+                  <div className="mt-1 break-words font-semibold">{b.title ?? '—'}</div>
                   <div className="text-xs text-muted">{t('admin.durationN', { s: b.durationMs / 1000 })}{b.activeFrom || b.activeTo ? ` · ${b.activeFrom ? fmtDate(b.activeFrom) : '…'} → ${b.activeTo ? fmtDate(b.activeTo) : '…'}` : ''}</div>
                 </div>
-                <Toggle checked={b.active} onChange={(v) => toggle.mutate({ id: b.id, data: { active: v } })} label={t('admin.active')} />
-                <div className="flex gap-1.5">
-                  <Button size="sm" variant="outline" icon={Pencil} onClick={() => setEdit(b)} aria-label={`${t('admin.edit')} ${b.title ?? ''}`}>{t('admin.edit')}</Button>
-                  <IconButton icon={Trash2} label={`${t('admin.delete')} ${b.title ?? ''}`} className="text-danger" onClick={() => setDel(b)} />
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-line pt-3 sm:border-0 sm:pt-0">
+                  <div className="flex items-center gap-1.5">
+                    <IconButton icon={ArrowUp} label={t('admin.moveUp')} size="sm" disabled={i === 0 || reorder.isPending} onClick={() => move(i, -1)} />
+                    <IconButton icon={ArrowDown} label={t('admin.moveDown')} size="sm" disabled={i === q.data!.length - 1 || reorder.isPending} onClick={() => move(i, 1)} />
+                  </div>
+                  <div className="shrink-0 whitespace-nowrap"><Toggle checked={b.active} onChange={(v) => toggle.mutate({ id: b.id, data: { active: v } })} label={t('admin.active')} /></div>
+                  <div className="ml-auto flex gap-1.5">
+                    <Button size="sm" variant="outline" icon={Pencil} onClick={() => setEdit(b)} aria-label={`${t('admin.edit')} ${b.title ?? ''}`}>{t('admin.edit')}</Button>
+                    <IconButton icon={Trash2} label={`${t('admin.delete')} ${b.title ?? ''}`} className="text-danger" onClick={() => setDel(b)} />
+                  </div>
                 </div>
               </Card>
             </li>

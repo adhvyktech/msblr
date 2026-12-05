@@ -20,13 +20,14 @@ export default function MyFamily() {
   const { t } = useTranslation('family');
   const { t: tc } = useTranslation('common');
   const toast = useToast();
-  const { reloadMe } = useAuth();
+  const { reloadMe, me } = useAuth();
   const q = useMyFamily();
   const m = useFamilyMutations();
   const [editing, setEditing] = useState<FamilyPerson | 'new' | null>(null);
   const [confirm, setConfirm] = useState<{ kind: 'withdraw' | 'remove'; p: FamilyPerson } | null>(null);
   const initial = useMemo(() => (editing && editing !== 'new' ? toValues(editing) : emptyPerson()), [editing]);
 
+  if (!me?.family) return <EmptyState title={tc('states.noFamilyTitle')} description={tc('states.noFamilyBody')} />;
   if (q.isLoading) return <div className="mx-auto max-w-2xl space-y-3"><Skeleton className="h-10 w-48" /><Skeleton className="h-28" /><Skeleton className="h-28" /><Skeleton className="h-28" /></div>;
   if (q.isError || !q.data) return <ErrorState onRetry={() => void q.refetch()} />;
   const { persons, canEdit, family } = q.data;

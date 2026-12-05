@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next';
+import { useAuth } from '@/lib/auth';
 import { Link, useNavigate } from 'react-router-dom';
 import { CheckCircle2, Clock, Download, FileText, HeartHandshake, XCircle } from 'lucide-react';
 import { useT } from '@/lib/useT';
@@ -36,6 +38,9 @@ function HistoryRow({ h }: { h: HistoryItem }) {
 export default function Subscription() {
   const { t } = useT('payments');
   const q = useSubscription();
+  const { t: tc } = useTranslation('common');
+  const { me } = useAuth();
+  if (!me?.family) return <EmptyState title={tc('states.noFamilyTitle')} description={tc('states.noFamilyBody')} />;
   if (q.isLoading) return <div className="mx-auto max-w-2xl space-y-4"><Skeleton className="h-44 w-full" /><Skeleton className="h-40 w-full" /></div>;
   if (q.isError || !q.data) {
     const noFamily = (q.error as { code?: string } | null)?.code === 'NO_FAMILY';

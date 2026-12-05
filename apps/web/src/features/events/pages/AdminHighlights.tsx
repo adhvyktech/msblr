@@ -46,17 +46,17 @@ export default function AdminHighlights() {
   const [del, setDel] = useState<HighlightItem | null>(null);
   const remove = useDeleteHighlight(t('admin.deleted'));
   return (
-    <div className="mx-auto grid max-w-5xl gap-6 lg:grid-cols-[420px_1fr]">
-      <section aria-labelledby="qp">
+    <div className="mx-auto grid max-w-5xl grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[420px_minmax(0,1fr)]">
+      <section aria-labelledby="qp" className="min-w-0">
         <h1 id="qp" className="mb-1 text-2xl">{t('admin.hlTitleH')}</h1>
         <p className="mb-4 text-muted">{t('admin.hlSub')}</p>
         <Card><HighlightForm /></Card>
       </section>
-      <section aria-labelledby="posted">
+      <section aria-labelledby="posted" className="min-w-0">
         <h2 id="posted" className="mb-3 text-lg">{t('admin.hlPostedList')}</h2>
         {q.isLoading ? <Skeleton className="h-40" /> : q.isError ? <ErrorState onRetry={() => q.refetch()} /> : q.data!.data.length === 0 ? <EmptyState title={t('emptyHighlights')} description={t('admin.hlEmptyBody')} /> : (
           <>
-            <ul className="grid gap-3">
+            <ul className="grid grid-cols-[minmax(0,1fr)] gap-3">
               {q.data!.data.map((h) => (
                 <li key={h.id}>
                   <Card className="flex gap-3">
