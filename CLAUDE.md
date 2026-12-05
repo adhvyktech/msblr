@@ -29,6 +29,7 @@ Stack: npm workspaces — `apps/api` (Fastify 5 + Prisma 6 + PostgreSQL), `apps/
 - Dev: `npm run dev` (web :5173 proxies `/api`, `/files` → api :4000). Dev OTP `123456`.
 - Checks: `npm run typecheck`; API tests `cd apps/api && npx vitest run [test/<file>.test.ts]` (uses `msblr_test` DB; set `TEST_DATABASE_URL` to isolate); `npm run build`.
 - On Windows, `npm run build` fails at `prisma generate` while the dev API is running (DLL lock) — not a code error.
+- Mobile: `npm run build:app -w @msblr/web && cd apps/web && npx cap sync android` (live). A local-test sync (`CAP_APP_TEST=1`) adds a cleartext network config — always re-run the normal sync before committing `apps/web/android`.
 
 ## Deploy (production = msblr.com VPS)
 - SSH: `ssh -i ~/.ssh/msblr_vps deploy@189.72.149.45` (key only; never use passwords).
