@@ -18,11 +18,11 @@ export default function AdminAnnouncements() {
     setF(a === 'new' ? { title: '', body: '', pinned: false, expires: '' } : { title: a.title, body: a.body ?? '', pinned: a.pinned, expires: a.expiresAt ? a.expiresAt.slice(0, 10) : '' });
   };
   const cols: Column<Announcement>[] = [
-    { key: 't', header: t('admin.fTitle'), render: (a) => <div><div className="flex items-center gap-1.5 font-semibold">{a.pinned ? <Pin size={14} className="text-primary" aria-label={t('admin.pinned')} /> : null}{a.title}</div>{a.body ? <div className="line-clamp-1 text-xs text-muted">{a.body}</div> : null}</div> },
-    { key: 'e', header: t('admin.expires'), hideOnMobile: true, render: (a) => (a.expiresAt ? fmtDate(a.expiresAt) : t('admin.never')) },
-    { key: 's', header: t('admin.status'), render: (a) => <Badge tone={a.expired ? 'danger' : 'success'}>{a.expired ? t('admin.expired') : t('admin.showing')}</Badge> },
+    { key: 't', mobile: 'title', header: t('admin.fTitle'), render: (a) => <div><div className="flex items-center gap-1.5 font-semibold">{a.pinned ? <Pin size={14} className="text-primary" aria-label={t('admin.pinned')} /> : null}{a.title}</div>{a.body ? <div className="line-clamp-1 text-xs text-muted">{a.body}</div> : null}</div> },
+    { key: 'e', header: t('admin.expires'), hideOnMobile: true, render: (a) => <span className="whitespace-nowrap">{a.expiresAt ? fmtDate(a.expiresAt) : t('admin.never')}</span> },
+    { key: 's', mobile: 'badge', header: t('admin.status'), render: (a) => <Badge tone={a.expired ? 'danger' : 'success'}>{a.expired ? t('admin.expired') : t('admin.showing')}</Badge> },
     {
-      key: 'a', header: '', align: 'right',
+      key: 'a', mobile: 'actions', header: '', align: 'right',
       render: (a) => (
         <div className="flex justify-end gap-1.5">
           <Button size="sm" variant="outline" icon={Pencil} onClick={() => open(a)} aria-label={`${t('admin.edit')} ${a.title}`}>{t('admin.edit')}</Button>

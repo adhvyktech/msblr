@@ -41,10 +41,10 @@ export default function ImportPage() {
   };
 
   const columns: Column<ImportResult['results'][number]>[] = [
-    { key: 'line', header: t('import.line'), render: (r) => r.line },
+    { key: 'line', mobile: 'hidden', header: t('import.line'), render: (r) => r.line },
     { key: 'no', header: t('admin.membershipNo'), render: (r) => r.membershipNo || '—' },
-    { key: 'name', header: t('import.name'), render: (r) => r.name || '—' },
-    { key: 'status', header: t('admin.status'), render: (r) => <Badge tone={r.status === 'created' ? 'success' : r.status === 'skipped' ? 'warning' : 'danger'}>{t(`import.s_${r.status}`)}</Badge> },
+    { key: 'name', mobile: 'title', header: t('import.name'), render: (r) => r.name || '—' },
+    { key: 'status', mobile: 'badge', header: t('admin.status'), render: (r) => <Badge tone={r.status === 'created' ? 'success' : r.status === 'skipped' ? 'warning' : 'danger'}>{t(`import.s_${r.status}`)}</Badge> },
     { key: 'msg', header: t('import.message'), render: (r) => r.message },
   ];
 

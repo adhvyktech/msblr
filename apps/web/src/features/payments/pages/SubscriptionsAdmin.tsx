@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import { useT } from '@/lib/useT';
 import { fmtDate, fmtNumber } from '@/lib/format';
 import {
-  Button, ChipGroup, DateInput, ErrorState, Modal, PageHeader, Pagination, SearchInput, Select, StatCard, StatusBadge, Table, Textarea, useToast, type Column,
+  Button, ChipGroup, DateInput, ErrorState, FilterBar, Modal, PageHeader, Pagination, SearchInput, Select, StatCard, StatusBadge, Table, Textarea, useToast, type Column,
 } from '@/components/ui';
 import { errMsg } from '../shared';
 import { useOverride, useSubFamilies, useSubSummary, type FamilySub, type SubStatus } from '../api';
@@ -61,13 +61,13 @@ export default function SubscriptionsAdmin() {
   const list = useSubFamilies({ status, q, page });
 
   const cols: Column<FamilySub>[] = [
-    { key: 'no', header: t('subs.colNo'), render: (r) => <span className="font-semibold">{r.membershipNo ?? '—'}</span> },
-    { key: 'head', header: t('subs.colHead'), render: (r) => <div><div className="font-semibold">{r.headName ?? '—'}</div><div className="text-xs text-muted">{r.headMobile ?? ''}</div></div> },
+    { key: 'no', mobile: 'subtitle', header: t('subs.colNo'), render: (r) => <span className="font-semibold">{r.membershipNo ?? '—'}</span> },
+    { key: 'head', mobile: 'title', header: t('subs.colHead'), render: (r) => <div><div className="font-semibold">{r.headName ?? '—'}</div><div className="text-xs text-muted">{r.headMobile ?? ''}</div></div> },
     { key: 'zone', header: t('subs.colZone'), render: (r) => r.zone ?? '—', hideOnMobile: true },
-    { key: 'status', header: t('subs.colStatus'), render: (r) => <StatusBadge status={r.status} /> },
-    { key: 'until', header: t('subs.colUntil'), render: (r) => fmtDate(r.validUntil), hideOnMobile: true },
+    { key: 'status', mobile: 'badge', header: t('subs.colStatus'), render: (r) => <StatusBadge status={r.status} /> },
+    { key: 'until', header: t('subs.colUntil'), render: (r) => <span className="whitespace-nowrap">{fmtDate(r.validUntil)}</span>, hideOnMobile: true },
     {
-      key: 'act', header: '', align: 'right',
+      key: 'act', mobile: 'actions', header: '', align: 'right',
       render: (r) => <Button size="sm" variant="outline" icon={Pencil} onClick={(e) => { e.stopPropagation(); setEdit(r); }}>{t('subs.override')}</Button>,
     },
   ];
@@ -84,13 +84,15 @@ export default function SubscriptionsAdmin() {
         <StatCard label={tc('status.EXPIRED')} value={fmtNumber(s?.EXPIRED)} icon={TimerOff} />
         <StatCard label={t('subs.total')} value={fmtNumber(s?.total)} hint={t('subs.perYear', { amount: fmtNumber(s?.amount) })} />
       </div>
-      <div className="mb-3 flex flex-wrap items-center gap-3">
+      <FilterBar
+        activeCount={status ? 1 : 0} onClear={() => { setStatus(''); setPage(1); }}
+        search={<SearchInput className="min-w-[220px] flex-1" placeholder={t('subs.search')} onSearch={(v) => { setQ(v); setPage(1); }} />}
+      >
         <ChipGroup
           label={t('subs.filter')} value={status} onChange={(v) => { setStatus(v); setPage(1); }}
           options={[{ value: '', label: t('subs.all') }, { value: 'ACTIVE', label: tc('status.ACTIVE') }, { value: 'DUE', label: tc('status.DUE') }, { value: 'EXPIRED', label: tc('status.EXPIRED') }]}
         />
-        <SearchInput className="min-w-[220px] flex-1" placeholder={t('subs.search')} onSearch={(v) => { setQ(v); setPage(1); }} />
-      </div>
+      </FilterBar>
       {list.isError ? <ErrorState onRetry={() => void list.refetch()} /> : (
         <>
           <Table columns={cols} rows={list.data?.data ?? []} rowKey={(r) => r.id} loading={list.isLoading} caption={t('subs.title')} />

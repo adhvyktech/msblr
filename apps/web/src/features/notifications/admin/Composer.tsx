@@ -231,13 +231,13 @@ function History() {
     onError: (e: Error) => toast.error(e.message),
   });
   const cols: Column<Sent>[] = [
-    { key: 'title', header: t('titleLabel'), render: (r) => <span className="font-semibold">{r.title}</span> },
-    { key: 'aud', header: t('who'), hideOnMobile: true, render: (r) => t(`aud.${r.audience}`) },
-    { key: 'when', header: t('when'), render: (r) => (r.status === 'SCHEDULED' ? <Badge tone="warning">{t('scheduledFor', { when: fmtDateTime(r.scheduledAt) })}</Badge> : fmtDateTime(r.sentAt)) },
+    { key: 'title', mobile: 'title', header: t('titleLabel'), render: (r) => <span className="font-semibold">{r.title}</span> },
+    { key: 'aud', mobile: 'subtitle', header: t('who'), hideOnMobile: true, render: (r) => t(`aud.${r.audience}`) },
+    { key: 'when', mobile: 'field', header: t('when'), render: (r) => (r.status === 'SCHEDULED' ? <Badge tone="warning">{t('scheduledFor', { when: fmtDateTime(r.scheduledAt) })}</Badge> : <span className="whitespace-nowrap">{fmtDateTime(r.sentAt)}</span>) },
     { key: 'rec', header: t('recipients'), align: 'right', render: (r) => r.recipients },
     { key: 'read', header: t('read'), align: 'right', hideOnMobile: true, render: (r) => r.read },
     { key: 'push', header: t('push'), align: 'right', hideOnMobile: true, render: (r) => t('pushLine', { sent: r.pushSent, none: r.noToken }) },
-    { key: 'act', header: '', align: 'right', render: (r) => (r.status === 'SCHEDULED' ? <Button size="sm" variant="ghost" className="text-danger" loading={cancel.isPending && cancel.variables === r.id} onClick={() => cancel.mutate(r.id)}>{t('cancel')}</Button> : null) },
+    { key: 'act', mobile: 'actions', header: '', align: 'right', render: (r) => (r.status === 'SCHEDULED' ? <Button size="sm" variant="ghost" className="text-danger" loading={cancel.isPending && cancel.variables === r.id} onClick={() => cancel.mutate(r.id)}>{t('cancel')}</Button> : null) },
   ];
   if (q.isError) return <ErrorState onRetry={() => void q.refetch()} />;
   if (!q.isLoading && !q.data?.data.length) return <EmptyState icon={BellRing} title={t('histEmptyTitle')} description={t('histEmptyBody')} />;

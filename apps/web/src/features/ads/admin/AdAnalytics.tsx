@@ -22,9 +22,9 @@ export default function AdAnalytics() {
   const valid = !!from && !!to && from <= to;
   const q = useQuery({ queryKey: ['ads', 'analytics', from, to], enabled: valid, queryFn: () => api.get<Res>('/api/ads/admin/analytics', { params: { from, to } }) });
   const cols: Column<Row>[] = [
-    { key: 'ad', header: t('analytics.ad'), render: (r) => <div><p className="font-semibold">{r.title ?? '—'}</p><p className="text-xs text-muted">{r.advertiser} · {r.placement}</p></div> },
-    { key: 'status', header: t('admin.status'), render: (r) => <AdStatusBadge status={r.status} /> },
-    { key: 'dates', header: t('analytics.runs'), hideOnMobile: true, render: (r) => `${fmtDate(r.startsAt)} – ${fmtDate(r.endsAt)}` },
+    { key: 'ad', mobile: 'title', header: t('analytics.ad'), render: (r) => <div><p className="font-semibold">{r.title ?? '—'}</p><p className="text-xs text-muted">{r.advertiser} · {r.placement}</p></div> },
+    { key: 'status', mobile: 'badge', header: t('admin.status'), render: (r) => <AdStatusBadge status={r.status} /> },
+    { key: 'dates', header: t('analytics.runs'), hideOnMobile: true, render: (r) => <span className="whitespace-nowrap">{fmtDate(r.startsAt)} – {fmtDate(r.endsAt)}</span> },
     { key: 'imp', header: t('mine.impressions'), align: 'right', render: (r) => fmtNumber(r.impressions) },
     { key: 'vw', header: t('mine.viewers'), align: 'right', hideOnMobile: true, render: (r) => fmtNumber(r.viewers) },
     { key: 'cl', header: t('mine.clicks'), align: 'right', render: (r) => <span title={`${r.clicksCall} / ${r.clicksWhatsapp} / ${r.clicksWeb}`}>{fmtNumber(r.clicks)}</span> },

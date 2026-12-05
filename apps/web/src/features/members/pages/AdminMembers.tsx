@@ -6,7 +6,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import {
-  Button, DateInput, ErrorState, Input, Modal, PageHeader, Pagination, PhoneInput, SearchInput, Select, StatusBadge, Table, useToast, type Column,
+  Button, DateInput, ErrorState, FilterBar, Input, Modal, PageHeader, Pagination, PhoneInput, SearchInput, Select, StatusBadge, Table, useToast, type Column,
 } from '@/components/ui';
 import { downloadFile } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
@@ -40,31 +40,34 @@ export default function AdminMembers() {
   };
 
   const columns: Column<AdminFamily>[] = [
-    { key: 'no', header: t('admin.membershipNo'), render: (r) => <span className="font-semibold">{r.membershipNo ?? '—'}</span> },
-    { key: 'head', header: t('admin.head'), render: (r) => <div><p className="font-medium">{r.head ?? '—'}</p><p className="text-sm text-muted">{formatMobile(r.headMobile)}</p></div> },
-    { key: 'zone', header: t('admin.zone'), hideOnMobile: true, render: (r) => <div><p>{r.zone ?? '—'}</p><p className="text-sm text-muted">{r.area ?? ''}</p></div> },
+    { key: 'no', header: t('admin.membershipNo'), mobile: 'subtitle', render: (r) => <span className="font-semibold">{r.membershipNo ?? '—'}</span> },
+    { key: 'head', header: t('admin.head'), mobile: 'title', render: (r) => <div><p className="font-medium">{r.head ?? '—'}</p><p className="text-sm text-muted">{formatMobile(r.headMobile)}</p></div> },
+    { key: 'zone', header: t('admin.zone'), mobile: 'subtitle', hideOnMobile: true, render: (r) => <div><p>{r.zone ?? '—'}</p><p className="text-sm text-muted">{r.area ?? ''}</p></div> },
     { key: 'count', header: t('admin.members'), hideOnMobile: true, align: 'center', render: (r) => r.memberCount },
-    { key: 'status', header: t('admin.status'), render: (r) => <StatusBadge status={r.status} /> },
-    { key: 'sub', header: t('admin.subscription'), hideOnMobile: true, render: (r) => <StatusBadge status={r.subscriptionStatus} /> },
-    { key: 'view', header: '', align: 'right', render: (r) => <Link to={`/admin/members/${r.id}`} className="font-semibold text-primary underline" onClick={(e) => e.stopPropagation()}>{canEdit ? tc('actions.edit') : tc('actions.view')}</Link> },
+    { key: 'status', header: t('admin.status'), mobile: 'badge', render: (r) => <StatusBadge status={r.status} /> },
+    { key: 'sub', header: t('admin.subscription'), mobile: 'badge', hideOnMobile: true, render: (r) => <StatusBadge status={r.subscriptionStatus} /> },
+    { key: 'view', header: '', mobile: 'actions', align: 'right', render: (r) => <Link to={`/admin/members/${r.id}`} className="font-semibold text-primary underline" onClick={(e) => e.stopPropagation()}>{canEdit ? tc('actions.edit') : tc('actions.view')}</Link> },
   ];
 
   return (
     <div>
       <PageHeader
         title={t('admin.title')} subtitle={t('admin.subtitle')}
-        actions={<>
+        actions={canEdit ? <Button icon={Plus} onClick={() => setAdding(true)}>{t('admin.addFamily')}</Button> : null}
+        moreActions={<>
           <Button variant="outline" icon={Download} loading={exporting} onClick={() => void exportXlsx()}>{t('admin.export')}</Button>
           {canEdit ? <Link to="/admin/members/import"><Button variant="outline" icon={FileUp}>{t('admin.import')}</Button></Link> : null}
-          {canEdit ? <Button icon={Plus} onClick={() => setAdding(true)}>{t('admin.addFamily')}</Button> : null}
         </>}
       />
-      <div className="mb-4 grid gap-3 md:grid-cols-2 xl:grid-cols-[1fr_180px_180px_220px]">
-        <SearchInput value={f.q} onSearch={(v) => set({ q: v })} placeholder={t('admin.searchPlaceholder')} />
+      <FilterBar
+        activeCount={[f.status, f.subscriptionStatus, f.zoneId].filter(Boolean).length}
+        onClear={() => set({ status: '', subscriptionStatus: '', zoneId: '' })}
+        search={<SearchInput value={f.q} onSearch={(v) => set({ q: v })} placeholder={t('admin.searchPlaceholder')} />}
+      >
         <Select aria-label={t('admin.status')} value={f.status} onChange={(e) => set({ status: e.target.value })} placeholder={t('admin.allStatuses')} options={STATUSES.map((s) => ({ value: s, label: tc(`status.${s}`) }))} />
         <Select aria-label={t('admin.subscription')} value={f.subscriptionStatus} onChange={(e) => set({ subscriptionStatus: e.target.value })} placeholder={t('admin.allSubscriptions')} options={SUBS.map((s) => ({ value: s, label: tc(`status.${s}`) }))} />
         <Select aria-label={t('admin.zone')} value={f.zoneId} onChange={(e) => set({ zoneId: e.target.value })} placeholder={t('filters.allZones')} options={(zones.data ?? []).map((z) => ({ value: z.id, label: z.name }))} />
-      </div>
+      </FilterBar>
       {q.isError ? <ErrorState onRetry={() => void q.refetch()} /> : (
         <>
           <Table columns={columns} rows={q.data?.data ?? []} rowKey={(r) => r.id} loading={q.isLoading} onRowClick={(r) => nav(`/admin/members/${r.id}`)} caption={t('admin.title')} />

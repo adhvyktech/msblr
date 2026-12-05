@@ -69,13 +69,13 @@ export default function AdminEvents() {
   const [del, setDel] = useState<EventItem | null>(null);
   const remove = useDeleteEvent(t('admin.deleted'));
   const cols: Column<EventItem>[] = [
-    { key: 'title', header: t('admin.fTitle'), render: (e) => <div><div className="font-semibold">{e.title}</div><div className="text-xs text-muted">{e.venue}</div></div> },
-    { key: 'kind', header: t('admin.kind'), render: (e) => t(`kinds.${e.kind}`) },
+    { key: 'title', mobile: 'title', header: t('admin.fTitle'), render: (e) => <div><div className="font-semibold">{e.title}</div><div className="text-xs text-muted">{e.venue}</div></div> },
+    { key: 'kind', mobile: 'subtitle', header: t('admin.kind'), render: (e) => t(`kinds.${e.kind}`) },
     { key: 'zone', header: t('zone'), hideOnMobile: true, render: (e) => e.zone?.name ?? t('admin.allSabha') },
-    { key: 'when', header: t('admin.starts'), render: (e) => fmtDateTime(e.startsAt) },
-    { key: 'status', header: t('admin.status'), render: (e) => <Badge tone={statusTone(e.status)}>{e.status === 'DRAFT' ? t('admin.draft') : t('admin.published')}</Badge> },
+    { key: 'when', header: t('admin.starts'), render: (e) => <span className="whitespace-nowrap">{fmtDateTime(e.startsAt)}</span> },
+    { key: 'status', mobile: 'badge', header: t('admin.status'), render: (e) => <Badge tone={statusTone(e.status)}>{e.status === 'DRAFT' ? t('admin.draft') : t('admin.published')}</Badge> },
     {
-      key: 'a', header: '', align: 'right',
+      key: 'a', mobile: 'actions', header: '', align: 'right',
       render: (e) => e.canEdit ? (
         <div className="flex justify-end gap-1.5">
           <Button size="sm" variant="outline" icon={Pencil} onClick={() => setEdit(e)} aria-label={`${t('admin.edit')} ${e.title}`}>{t('admin.edit')}</Button>

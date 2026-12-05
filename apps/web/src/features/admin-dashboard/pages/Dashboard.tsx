@@ -81,13 +81,13 @@ export default function Dashboard() {
   const pendingTotal = pendingParts.reduce((a, k) => a + (pend[k] ?? 0), 0);
 
   const cols: Column<WaitingItem>[] = [
-    { key: 'type', header: t('waiting.type'), render: (r) => <Badge tone="accent">{t(`types.${r.type}`)}</Badge> },
+    { key: 'type', mobile: 'badge', header: t('waiting.type'), render: (r) => <Badge tone="accent">{t(`types.${r.type}`)}</Badge> },
     {
-      key: 'who', header: t('waiting.who'),
+      key: 'who', mobile: 'title', header: t('waiting.who'),
       render: (r) => (<div className="min-w-0"><div className="truncate font-semibold">{r.who}</div>{r.detail ? <div className="truncate text-xs text-muted">{r.detail}</div> : null}</div>),
     },
     { key: 'submittedAt', header: t('waiting.submitted'), hideOnMobile: true, render: (r) => <span className="whitespace-nowrap text-muted">{fmtDateTime(r.submittedAt)}</span> },
-    { key: 'go', header: <span className="sr-only">{t('waiting.review')}</span>, align: 'right', render: (r) => <Link to={r.path} className={linkBtn} aria-label={`${t('waiting.review')}: ${r.who}`}>{t('waiting.review')}</Link> },
+    { key: 'go', mobile: 'actions', header: <span className="sr-only">{t('waiting.review')}</span>, align: 'right', render: (r) => <Link to={r.path} className={linkBtn} aria-label={`${t('waiting.review')}: ${r.who}`}>{t('waiting.review')}</Link> },
   ];
 
   const ca = d.contentAlert;

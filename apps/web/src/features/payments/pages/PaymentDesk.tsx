@@ -4,7 +4,7 @@ import { useT } from '@/lib/useT';
 import { downloadFile } from '@/lib/api';
 import { fmtDate, fmtDateTime, fmtINR } from '@/lib/format';
 import {
-  Avatar, Button, Card, Checkbox, ConfirmDialog, Drawer, EmptyState, ErrorState, ImageWithFallback, Modal, PageHeader, Pagination,
+  Avatar, Button, Card, Checkbox, ConfirmDialog, Drawer, EmptyState, ErrorState, FilterBar, ImageWithFallback, Modal, PageHeader, Pagination,
   SearchInput, Select, StatusBadge, Table, Tabs, Textarea, useToast, type Column,
 } from '@/components/ui';
 import { errMsg, useMediaQuery } from '../shared';
@@ -149,7 +149,7 @@ export default function PaymentDesk() {
 
   const cols: Column<PaymentItem>[] = [
     {
-      key: 'member', header: t('desk.colMember'),
+      key: 'member', mobile: 'title', header: t('desk.colMember'),
       render: (r) => (
         <div className="flex items-center gap-2.5">
           <Avatar name={r.payerName ?? '?'} size={32} />
@@ -157,10 +157,10 @@ export default function PaymentDesk() {
         </div>
       ),
     },
-    { key: 'for', header: t('desk.colFor'), render: (r) => t(`kind.${r.kind}`), hideOnMobile: true },
-    { key: 'amount', header: t('desk.colAmount'), render: (r) => <span className="font-semibold">{fmtINR(r.amount)}</span> },
-    { key: 'utr', header: 'UTR', render: (r) => <span className="text-muted">{r.utr}</span>, hideOnMobile: true },
-    { key: 'paid', header: t('desk.colPaid'), render: (r) => <span className="text-muted">{fmtDate(r.paidOn, 'D MMM')}</span> },
+    { key: 'for', mobile: 'subtitle', header: t('desk.colFor'), render: (r) => t(`kind.${r.kind}`), hideOnMobile: true },
+    { key: 'amount', header: t('desk.colAmount'), render: (r) => <span className="whitespace-nowrap font-semibold">{fmtINR(r.amount)}</span> },
+    { key: 'utr', header: 'UTR', render: (r) => <span className="whitespace-nowrap text-muted">{r.utr}</span>, hideOnMobile: true },
+    { key: 'paid', header: t('desk.colPaid'), render: (r) => <span className="whitespace-nowrap text-muted">{fmtDate(r.paidOn, 'D MMM')}</span> },
   ];
   const c = list.data?.counts;
   const tabs = [
@@ -176,13 +176,15 @@ export default function PaymentDesk() {
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_460px]">
         <div className="min-w-0 space-y-3">
           <Tabs items={tabs} value={status} onChange={(v) => { setStatus(v as PayStatus); setPage(1); setSel(null); }} label={t('desk.title')} />
-          <div className="flex flex-wrap gap-2">
-            <SearchInput className="min-w-[200px] flex-1" placeholder={t('desk.search')} onSearch={(v) => { setQ(v); setPage(1); }} />
+          <FilterBar
+            className="!mb-0" activeCount={kind ? 1 : 0} onClear={() => { setKind(''); setPage(1); }}
+            search={<SearchInput className="min-w-[200px] flex-1" placeholder={t('desk.search')} onSearch={(v) => { setQ(v); setPage(1); }} />}
+          >
             <Select
               aria-label={t('desk.colFor')} value={kind} onChange={(e) => { setKind(e.target.value); setPage(1); }} wrapperClassName="w-44"
               options={[{ value: '', label: t('desk.allKinds') }, { value: 'SUBSCRIPTION', label: t('kind.SUBSCRIPTION') }, { value: 'DONATION', label: t('kind.DONATION') }, { value: 'AD', label: t('kind.AD') }]}
             />
-          </div>
+          </FilterBar>
           {list.isError ? <ErrorState onRetry={() => void list.refetch()} /> : (
             <>
               <Table

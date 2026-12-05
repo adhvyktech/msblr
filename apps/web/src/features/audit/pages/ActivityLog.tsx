@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Lock, FileSpreadsheet, FileText, Sheet } from 'lucide-react';
-import { Badge, Button, DateInput, Drawer, ErrorState, PageHeader, Pagination, SearchInput, Select, Table, useToast, type Column } from '@/components/ui';
+import { Badge, Button, DateInput, Drawer, ErrorState, FilterBar, PageHeader, Pagination, SearchInput, Select, Table, useToast, type Column } from '@/components/ui';
 import { api, downloadFile } from '@/lib/api';
 import { useT } from '@/lib/useT';
 import { fmtDateTime } from '@/lib/format';
@@ -75,13 +75,15 @@ export default function ActivityLog() {
   }
 
   const cols: Column<Row>[] = [
-    { key: 'at', header: t('when'), render: (r) => <span className="whitespace-nowrap text-sm">{fmtDateTime(r.at)}</span> },
+    { key: 'm_action', header: t('what'), mobileOnly: true, mobile: 'title', render: (r) => <Badge tone="info" className="max-w-full break-all">{r.action}</Badge> },
+    { key: 'at', mobile: 'subtitle', header: t('when'), render: (r) => <span className="whitespace-nowrap text-sm">{fmtDateTime(r.at)}</span> },
     {
-      key: 'who', header: t('who'),
+      key: 'who', mobile: 'subtitle', header: t('who'),
       render: (r) => (<div className="min-w-[110px]"><div className="font-semibold">{r.actorName ?? t('system')}</div>{r.actorRole ? <div className="text-xs text-muted">{r.actorRole}</div> : null}</div>),
     },
-    { key: 'what', header: t('what'), render: (r) => (<div className="min-w-[200px]"><Badge tone="info">{r.action}</Badge>{r.summary ? <div className="mt-1 text-sm">{r.summary}</div> : null}<Changes row={r} /></div>) },
-    { key: 'entity', header: t('record'), hideOnMobile: true, render: (r) => (r.entity ? <span className="whitespace-nowrap text-sm text-muted">{r.entity}{r.entityId ? ` #${r.entityId}` : ''}</span> : '—') },
+    { key: 'm_detail', header: t('what'), mobileOnly: true, mobile: 'body', render: (r) => (r.summary || r.before || r.after ? <div>{r.summary ? <div>{r.summary}</div> : null}<Changes row={r} /></div> : null) },
+    { key: 'what', mobile: 'hidden', header: t('what'), render: (r) => (<div className="min-w-[200px]"><Badge tone="info">{r.action}</Badge>{r.summary ? <div className="mt-1 text-sm">{r.summary}</div> : null}<Changes row={r} /></div>) },
+    { key: 'entity', mobile: 'field', header: t('record'), hideOnMobile: true, render: (r) => (r.entity ? <span className="whitespace-nowrap text-sm text-muted">{r.entity}{r.entityId ? ` #${r.entityId}` : ''}</span> : '—') },
   ];
 
   const hasFilter = Object.values(f).some(Boolean);
@@ -93,17 +95,21 @@ export default function ActivityLog() {
     <div>
       <PageHeader
         title={t('title')} subtitle={t('subtitle')}
-        actions={<>{ex('xlsx', 'Excel', FileSpreadsheet)}{ex('csv', 'CSV', Sheet)}{ex('pdf', 'PDF', FileText)}</>}
+        moreActions={<>{ex('xlsx', 'Excel', FileSpreadsheet)}{ex('csv', 'CSV', Sheet)}{ex('pdf', 'PDF', FileText)}</>}
       />
-      <div className="mb-4 grid gap-3 rounded-theme border border-line bg-surface p-4 sm:grid-cols-2 lg:grid-cols-6">
-        <SearchInput value={f.q} onSearch={(q) => set({ q })} placeholder={t('searchPh')} className="sm:col-span-2" />
+      <FilterBar
+        desktopClassName="grid gap-3 rounded-theme border border-line bg-surface p-4 sm:grid-cols-2 lg:grid-cols-6 [&>form]:sm:col-span-2"
+        activeCount={[f.from, f.to, f.role, f.action, f.entity].filter(Boolean).length}
+        onClear={() => { setF(EMPTY); setPage(1); }}
+        search={<SearchInput value={f.q} onSearch={(q) => set({ q })} placeholder={t('searchPh')} />}
+      >
         <DateInput label={t('from')} value={f.from} max={f.to || undefined} onChange={(e) => set({ from: e.target.value })} />
         <DateInput label={t('to')} value={f.to} min={f.from || undefined} onChange={(e) => set({ to: e.target.value })} />
         <Select label={t('role')} value={f.role} onChange={(e) => set({ role: e.target.value })} placeholder={t('any')} options={ROLES.map((r) => ({ value: r, label: r }))} />
         <Select label={t('action')} value={f.action} onChange={(e) => set({ action: e.target.value })} placeholder={t('any')} options={(opts.data?.data ?? []).map((a) => ({ value: a, label: a }))} />
         <Select label={t('record')} value={f.entity} onChange={(e) => set({ entity: e.target.value })} placeholder={t('any')} options={(opts.data?.entities ?? []).map((a) => ({ value: a, label: a }))} />
-        {hasFilter ? <div className="flex items-end"><Button variant="ghost" onClick={() => { setF(EMPTY); setPage(1); }}>{t('clear')}</Button></div> : null}
-      </div>
+        {hasFilter ? <div className="flex items-end max-sm:hidden"><Button variant="ghost" onClick={() => { setF(EMPTY); setPage(1); }}>{t('clear')}</Button></div> : null}
+      </FilterBar>
 
       {list.isError ? (
         <ErrorState onRetry={() => void list.refetch()} />

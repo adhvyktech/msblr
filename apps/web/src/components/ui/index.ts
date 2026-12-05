@@ -13,3 +13,4 @@ export * from './Toast';
 export * from './LangSwitch';
 export * from './Carousel';
 export * from './AdSlot';
+export * from './FilterBar';

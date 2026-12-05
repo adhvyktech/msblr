@@ -26,19 +26,19 @@ export default function AdsQueue() {
   const total = Object.values(counts).reduce((a, b) => a + b, 0);
 
   const cols: Column<AdRequestRow>[] = [
-    { key: 'adv', header: t('admin.advertiser'), render: (r) => <div><p className="font-semibold">{r.advertiser?.name}</p><p className="text-xs text-muted">{r.advertiser?.contactPerson}</p></div> },
-    { key: 'pl', header: t('admin.placement'), render: (r) => r.placement.name },
+    { key: 'adv', mobile: 'title', header: t('admin.advertiser'), render: (r) => <div><p className="font-semibold">{r.advertiser?.name}</p><p className="text-xs text-muted">{r.advertiser?.contactPerson}</p></div> },
+    { key: 'pl', mobile: 'subtitle', header: t('admin.placement'), render: (r) => r.placement.name },
     { key: 'plan', header: t('admin.plan'), hideOnMobile: true, render: (r) => (r.plan ? `${t(`period.${r.plan.period}`)} · ${rupees(r.plan.price)}` : '—') },
     { key: 'pay', header: t('admin.payment'), hideOnMobile: true, render: (r) => t(`payStatus.${r.paymentStatus}`) },
-    { key: 'status', header: t('admin.status'), render: (r) => <AdStatusBadge status={r.status} /> },
-    { key: 'upd', header: t('admin.updated'), hideOnMobile: true, render: (r) => fmtDate(r.updatedAt) },
+    { key: 'status', mobile: 'badge', header: t('admin.status'), render: (r) => <AdStatusBadge status={r.status} /> },
+    { key: 'upd', header: t('admin.updated'), hideOnMobile: true, render: (r) => <span className="whitespace-nowrap">{fmtDate(r.updatedAt)}</span> },
   ];
 
   return (
     <div>
       <PageHeader
         title={t('admin.title')} subtitle={t('admin.subtitle')}
-        actions={<>
+        moreActions={<>
           {can('ads.manage') ? <Link to="/admin/ads/plans"><Button variant="outline" icon={Tag}>{t('admin.plansBtn')}</Button></Link> : null}
           {can('ads.manage') ? <Link to="/admin/ads/analytics"><Button variant="outline" icon={BarChart3}>{t('admin.analyticsBtn')}</Button></Link> : null}
         </>}

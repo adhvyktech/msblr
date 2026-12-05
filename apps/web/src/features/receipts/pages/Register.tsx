@@ -5,7 +5,7 @@ import { useAuth } from '@/lib/auth';
 import { downloadFile } from '@/lib/api';
 import { fmtDate, fmtINR, fyOf } from '@/lib/format';
 import {
-  Badge, Button, Card, DateInput, ErrorState, IconButton, Input, Modal, PageHeader, Pagination, SearchInput, Select, Table, useToast, type Column,
+  Badge, Button, Card, DateInput, ErrorState, FilterBar, IconButton, Input, Modal, PageHeader, Pagination, SearchInput, Select, Table, useToast, type Column,
 } from '@/components/ui';
 import { emptyFilters, filterParams, useImport, useRegister, type ImportSummary, type ReceiptItem, type RegisterFilters } from '../api';
 
@@ -104,15 +104,15 @@ export default function Register() {
   }
 
   const cols: Column<ReceiptItem>[] = [
-    { key: 'no', header: t('register.colNo'), render: (r) => <span className="whitespace-nowrap font-semibold">{r.serialNo}</span> },
-    { key: 'date', header: t('register.colDate'), render: (r) => <span className="whitespace-nowrap">{fmtDate(r.issuedAt)}</span> },
-    { key: 'member', header: t('register.colMember'), render: (r) => <div><div className="font-semibold">{r.memberName}</div><div className="text-xs text-muted">{r.membershipNo ?? ''}</div></div> },
-    { key: 'purpose', header: t('register.colPurpose'), render: (r) => r.purpose, hideOnMobile: true },
-    { key: 'amount', header: t('register.colAmount'), align: 'right', render: (r) => <span className="whitespace-nowrap font-semibold">{fmtINR(r.amount)}</span> },
-    { key: 'utr', header: 'UTR', render: (r) => <span className="text-muted">{r.utr ?? '—'}</span>, hideOnMobile: true },
-    { key: 'src', header: t('register.colSource'), render: (r) => <Badge tone={r.legacy ? 'neutral' : 'accent'}>{r.legacy ? t('register.legacy') : t('register.online')}</Badge>, hideOnMobile: true },
+    { key: 'no', mobile: 'subtitle', header: t('register.colNo'), render: (r) => <span className="whitespace-nowrap font-semibold">{r.serialNo}</span> },
+    { key: 'date', mobile: 'field', header: t('register.colDate'), render: (r) => <span className="whitespace-nowrap">{fmtDate(r.issuedAt)}</span> },
+    { key: 'member', mobile: 'title', header: t('register.colMember'), render: (r) => <div><div className="font-semibold">{r.memberName}</div><div className="text-xs text-muted">{r.membershipNo ?? ''}</div></div> },
+    { key: 'purpose', mobile: 'field', header: t('register.colPurpose'), render: (r) => r.purpose, hideOnMobile: true },
+    { key: 'amount', mobile: 'field', header: t('register.colAmount'), align: 'right', render: (r) => <span className="whitespace-nowrap font-semibold">{fmtINR(r.amount)}</span> },
+    { key: 'utr', mobile: 'field', header: 'UTR', render: (r) => <span className="text-muted">{r.utr ?? '—'}</span>, hideOnMobile: true },
+    { key: 'src', mobile: 'badge', header: t('register.colSource'), render: (r) => <Badge tone={r.legacy ? 'neutral' : 'accent'}>{r.legacy ? t('register.legacy') : t('register.online')}</Badge>, hideOnMobile: true },
     {
-      key: 'pdf', header: '', align: 'right',
+      key: 'pdf', mobile: 'actions', header: '', align: 'right',
       render: (r) => (
         <IconButton
           icon={Download} label={t('register.downloadPdf', { no: r.serialNo })} size="sm"
@@ -126,7 +126,7 @@ export default function Register() {
     <div>
       <PageHeader
         title={t('register.title')} subtitle={t('register.subtitle')}
-        actions={canExport ? (
+        moreActions={canExport ? (
           <>
             <Button variant="outline" icon={Upload} onClick={() => setImporting(true)}>{t('register.import')}</Button>
             <Button variant="outline" icon={FileSpreadsheet} onClick={() => void exportAs('xlsx')}>Excel</Button>
@@ -134,9 +134,18 @@ export default function Register() {
           </>
         ) : null}
       />
-      <Card className="mb-4 space-y-3">
-        <SearchInput placeholder={t('register.search')} onSearch={(v) => set({ q: v })} />
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+      <FilterBar
+        desktopClassName="grid grid-cols-2 items-end gap-3 rounded-theme border border-line bg-surface p-4 shadow-card md:grid-cols-4 [&>form]:col-span-full [&>div:last-child]:col-span-full"
+        activeCount={[f.fy, f.from, f.to, f.legacy, f.min, f.max, f.purpose].filter(Boolean).length}
+        onClear={() => { setF(emptyFilters); setPage(1); }}
+        search={<SearchInput placeholder={t('register.search')} onSearch={(v) => set({ q: v })} />}
+        trailing={
+          <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+            <span className="text-muted">{q.data ? t('register.summary', { count: q.data.total, amount: fmtINR(q.data.totalAmount) }) : ' '}</span>
+            <Button variant="ghost" size="sm" className="max-sm:hidden" onClick={() => { setF(emptyFilters); setPage(1); }}>{tc('actions.clear')}</Button>
+          </div>
+        }
+      >
           <Select label={t('register.fy')} value={f.fy} onChange={(e) => set({ fy: e.target.value })} options={[{ value: '', label: t('register.allYears') }, ...fys]} />
           <DateInput label={t('register.from')} value={f.from} max={f.to || undefined} onChange={(e) => set({ from: e.target.value })} />
           <DateInput label={t('register.to')} value={f.to} min={f.from || undefined} onChange={(e) => set({ to: e.target.value })} />
@@ -147,12 +156,7 @@ export default function Register() {
           <Input label={t('register.min')} type="number" min={0} inputMode="decimal" value={f.min} onChange={(e) => set({ min: e.target.value })} />
           <Input label={t('register.max')} type="number" min={0} inputMode="decimal" value={f.max} onChange={(e) => set({ max: e.target.value })} />
           <Input label={t('register.purpose')} value={f.purpose} onChange={(e) => set({ purpose: e.target.value })} wrapperClassName="col-span-2" />
-        </div>
-        <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
-          <span className="text-muted">{q.data ? t('register.summary', { count: q.data.total, amount: fmtINR(q.data.totalAmount) }) : ' '}</span>
-          <Button variant="ghost" size="sm" onClick={() => { setF(emptyFilters); setPage(1); }}>{tc('actions.clear')}</Button>
-        </div>
-      </Card>
+      </FilterBar>
       {q.isError ? <ErrorState onRetry={() => void q.refetch()} /> : (
         <>
           <Table columns={cols} rows={q.data?.data ?? []} rowKey={(r) => r.id} loading={q.isLoading} emptyText={t('register.empty')} caption={t('register.title')} />

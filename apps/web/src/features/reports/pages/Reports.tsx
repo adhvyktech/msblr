@@ -68,7 +68,7 @@ export default function Reports() {
     render: (r) => {
       const v = r[c.key];
       const shown = typeof v === 'number' ? fmtNumber(v) : v === null || v === undefined || v === '' ? '—' : String(v);
-      return r.__total ? <strong>{shown}</strong> : <>{shown}</>;
+      return r.__total ? <strong>{shown}</strong> : c.num || typeof v === 'number' ? <span className="whitespace-nowrap">{shown}</span> : <>{shown}</>;
     },
   }));
   const rows: Row[] = q.data ? [...q.data.rows, ...(Object.keys(q.data.totals).length ? [{ ...q.data.totals, __total: true } as Row] : [])] : [];
@@ -97,20 +97,20 @@ export default function Reports() {
       ) : (
         <Card className="mt-6">
           <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-            <div className="flex flex-wrap items-end gap-3">
+            <div className="grid grid-cols-2 items-end gap-3 sm:flex sm:flex-wrap">
               {def?.period === 'month' ? (
-                <Input type="month" label={t('month')} value={month} max={thisMonth()} onChange={(e) => e.target.value && setMonth(e.target.value)} wrapperClassName="w-44" />
+                <Input type="month" label={t('month')} value={month} max={thisMonth()} onChange={(e) => e.target.value && setMonth(e.target.value)} wrapperClassName="sm:w-44" />
               ) : NO_DATE.has(type) ? (
                 <p className="text-sm text-muted">{t('currentSnapshot')}</p>
               ) : (
                 <>
-                  <Input type="date" label={t('from')} value={from} max={to || undefined} onChange={(e) => setFrom(e.target.value)} wrapperClassName="w-44" />
-                  <Input type="date" label={t('to')} value={to} min={from || undefined} onChange={(e) => setTo(e.target.value)} wrapperClassName="w-44" />
+                  <Input type="date" label={t('from')} value={from} max={to || undefined} onChange={(e) => setFrom(e.target.value)} wrapperClassName="sm:w-44" />
+                  <Input type="date" label={t('to')} value={to} min={from || undefined} onChange={(e) => setTo(e.target.value)} wrapperClassName="sm:w-44" />
                   {from || to ? <Button variant="ghost" onClick={() => { setFrom(''); setTo(''); }}>{t('allTime')}</Button> : null}
                 </>
               )}
             </div>
-            <div className="flex flex-wrap gap-2">
+            <div className="grid grid-cols-3 gap-2 sm:flex sm:flex-wrap [&_button]:min-h-[44px] sm:[&_button]:min-h-[36px]">
               <Button variant="outline" size="sm" icon={FileSpreadsheet} loading={busy === 'xlsx'} onClick={() => void exportAs('xlsx')}>Excel</Button>
               <Button variant="outline" size="sm" icon={Sheet} loading={busy === 'csv'} onClick={() => void exportAs('csv')}>CSV</Button>
               <Button variant="outline" size="sm" icon={FileText} loading={busy === 'pdf'} onClick={() => void exportAs('pdf')}>PDF</Button>

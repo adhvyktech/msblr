@@ -6,6 +6,7 @@ import { requirePerm } from '../../lib/auth';
 import { parse } from '../../lib/parse';
 import { httpError } from '../../lib/errors';
 import { audit } from '../../lib/audit';
+import { generatePassword, hashPassword } from '../../lib/password';
 
 const normMobile = (m: string) => {
   const d = m.replace(/\D/g, '');
@@ -17,6 +18,14 @@ const permsSchema = z.object({ perms: z.array(z.enum(PERMS as unknown as [string
 const assignSchema = z
   .object({ userId: z.number().int().positive().optional(), mobile: mobileSchema.optional(), roleName: z.string().min(1), zoneId: z.number().int().positive().nullish() })
   .refine((v) => v.userId || v.mobile, { message: 'Choose a user or enter a mobile number', path: ['userId'] });
+const staffAccountSchema = z.object({
+  name: z.string().trim().min(2, 'Enter the name').max(120),
+  email: z.string().trim().toLowerCase().max(254).regex(/^[^\s@]+@[^\s@]+\.[^\s@]+$/,'Enter a valid email address'),
+  roleName: z.string().min(1),
+  zoneId: z.number().int().positive().nullish(),
+  mobile: z.union([z.literal('').transform(() => undefined), mobileSchema]).optional(),
+});
+const accountStatusSchema = z.object({ status: z.enum(['ACTIVE', 'DISABLED']) });
 const handoverSchema = z
   .object({
     fromUserId: z.number().int().positive(),
@@ -81,6 +90,7 @@ const routes: FastifyPluginAsync = async (app) => {
         name: userLabel(u),
         mobile: u.mobile,
         email: u.email,
+        hasPassword: !!u.passwordHash,
         membershipNo: u.person?.family.membershipNo ?? null,
         status: u.status,
         lastLoginAt: u.lastLoginAt,
@@ -120,6 +130,64 @@ const routes: FastifyPluginAsync = async (app) => {
       await audit(req, { action: 'role.remove', entity: 'user', entityId: ur.userId, summary: `Removed ${ur.role.label} from ${userLabel(ur.user)}`, before: { role: ur.role.name, zoneId: ur.zoneId } }, tx);
     });
     return { data: { ok: true } };
+  });
+
+  const revokeSessions = (tx: Tx, userId: number) => tx.session.updateMany({ where: { userId, revokedAt: null }, data: { revokedAt: new Date() } });
+
+  app.post('/staff-accounts', async (req, reply) => {
+    const b = parse(staffAccountSchema, req.body);
+    const role = await prisma.role.findUnique({ where: { name: b.roleName } });
+    if (!role || !role.isStaff) throw httpError(400, 'INVALID_ROLE', 'Choose a staff role.');
+    const zoneId = role.name === 'content' ? (b.zoneId ?? null) : null;
+    if (zoneId !== null && !(await prisma.zone.findUnique({ where: { id: zoneId } }))) throw httpError(400, 'INVALID_ZONE', 'Zone not found.');
+    if (await prisma.user.findUnique({ where: { email: b.email } })) throw httpError(409, 'EMAIL_TAKEN', 'A user with this email already exists.');
+    if (b.mobile && (await prisma.user.findUnique({ where: { mobile: b.mobile } }))) throw httpError(409, 'MOBILE_TAKEN', 'A user with this mobile number already exists.');
+    const password = generatePassword(16);
+    const passwordHash = await hashPassword(password);
+    const user = await prisma.$transaction(async (tx) => {
+      const u = await tx.user.create({
+        data: { email: b.email, displayName: b.name, mobile: b.mobile ?? null, passwordHash, passwordChangedAt: new Date(), roles: { create: { roleId: role.id, zoneId } } },
+      });
+      await audit(req, { action: 'user.create_staff', entity: 'user', entityId: u.id, summary: `Created office-bearer account ${b.email} as ${role.label}`, after: { email: b.email, role: role.name, zoneId } }, tx);
+      return u;
+    });
+    reply.status(201);
+    return { data: { user: { userId: user.id, name: b.name, email: b.email, mobile: user.mobile, role: role.name }, password } };
+  });
+
+  async function staffTarget(id: number) {
+    const u = await prisma.user.findUnique({ where: { id }, include: { person: { select: { name: true } }, roles: { include: { role: true } } } });
+    if (!u || !u.roles.some((r) => r.role.isStaff)) throw httpError(404, 'NOT_FOUND', 'Staff account not found.');
+    return u;
+  }
+
+  app.post('/staff-accounts/:userId/reset-password', async (req) => {
+    const u = await staffTarget(Number((req.params as { userId: string }).userId));
+    if (!u.email) throw httpError(400, 'NO_EMAIL', 'This user has no email login. Add an office-bearer account instead.');
+    const password = generatePassword(16);
+    const passwordHash = await hashPassword(password);
+    await prisma.$transaction(async (tx) => {
+      await tx.user.update({ where: { id: u.id }, data: { passwordHash, passwordChangedAt: new Date(), failedLogins: 0, lockedUntil: null } });
+      const r = await revokeSessions(tx, u.id);
+      await audit(req, { action: 'user.reset_staff_password', entity: 'user', entityId: u.id, summary: `Reset password of ${userLabel(u)}`, after: { sessionsRevoked: r.count } }, tx);
+    });
+    return { data: { userId: u.id, email: u.email, password } };
+  });
+
+  app.patch('/staff-accounts/:userId', async (req) => {
+    const { status } = parse(accountStatusSchema, req.body);
+    const u = await staffTarget(Number((req.params as { userId: string }).userId));
+    if (status === 'DISABLED') {
+      if (u.id === req.user.id) throw httpError(409, 'SELF', 'You cannot disable your own account.');
+      const holders = await superAdminHolders();
+      if (holders.has(u.id) && holders.size <= 1) throw httpError(409, 'LAST_SUPER_ADMIN', 'You cannot disable the last super admin.');
+    }
+    await prisma.$transaction(async (tx) => {
+      await tx.user.update({ where: { id: u.id }, data: { status } });
+      if (status === 'DISABLED') await revokeSessions(tx, u.id);
+      await audit(req, { action: status === 'DISABLED' ? 'user.disable_staff' : 'user.enable_staff', entity: 'user', entityId: u.id, summary: `${status === 'DISABLED' ? 'Disabled' : 'Enabled'} account of ${userLabel(u)}`, before: { status: u.status }, after: { status } }, tx);
+    });
+    return { data: { userId: u.id, status } };
   });
 
   app.post('/handover', async (req) => {

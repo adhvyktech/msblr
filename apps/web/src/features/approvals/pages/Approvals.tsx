@@ -31,11 +31,11 @@ export default function Approvals() {
   const items = (latest.data ?? []).filter((i) => i.type === current);
   const n = counts.data?.[current] ?? 0;
   const cols: Column<Item>[] = [
-    { key: 'who', header: t('who'), render: (r) => <span className="font-semibold">{r.who}</span> },
-    { key: 'detail', header: t('detail'), hideOnMobile: true, render: (r) => r.detail ?? '—' },
+    { key: 'who', mobile: 'title', header: t('who'), render: (r) => <span className="font-semibold">{r.who}</span> },
+    { key: 'detail', mobile: 'subtitle', header: t('detail'), hideOnMobile: true, render: (r) => r.detail ?? '—' },
     { key: 'submittedAt', header: t('submitted'), render: (r) => <span className="whitespace-nowrap text-muted">{fmtDateTime(r.submittedAt)}</span> },
     {
-      key: 'go', header: <span className="sr-only">{t('review')}</span>, align: 'right',
+      key: 'go', mobile: 'actions', header: <span className="sr-only">{t('review')}</span>, align: 'right',
       render: (r) => <Link to={r.path} className="inline-flex min-h-[36px] items-center rounded-theme-sm border-[1.5px] border-primary px-3 text-sm font-semibold text-primary hover:bg-primary/10">{t('review')}</Link>,
     },
   ];

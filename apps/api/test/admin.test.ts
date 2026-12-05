@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { FastifyInstance } from 'fastify';
-import { login, bearer } from './helpers';
+import { login, bearer, freshIp } from './helpers';
 import { prisma } from '../src/lib/prisma';
 import { audit } from '../src/lib/audit';
 import { buildApp } from '../src/server';
@@ -325,5 +325,91 @@ describe('settings', () => {
     expect((await call('DELETE', `/api/settings/zones/${list[0].id}`, sa)).statusCode).toBe(409); // in use
     expect((await call('DELETE', `/api/settings/zones/${id}`, sa)).statusCode).toBe(200);
     expect((await call('DELETE', `/api/settings/zones/${id}`, sa)).statusCode).toBe(404);
+  });
+});
+
+describe('office-bearer email accounts', () => {
+  const pwLogin = (email: string, password: string) =>
+    app.inject({ method: 'POST', url: '/api/auth/password/login', remoteAddress: freshIp(), payload: { email, password } });
+  const created: number[] = [];
+  afterAll(async () => {
+    for (const id of created) await prisma.user.delete({ where: { id } }).catch(() => undefined);
+  });
+
+  it('creates an account, returns the password once, and it can sign in', async () => {
+    const r = await call('POST', '/api/roles/staff-accounts', sa, { name: 'Test Treasurer', email: 'Treasurer.Test@Example.com', roleName: 'finance', mobile: '9444444401' });
+    expect(r.statusCode).toBe(201);
+    const { user, password } = r.json().data;
+    created.push(user.userId);
+    expect(user.email).toBe('treasurer.test@example.com');
+    expect(password).toHaveLength(16);
+    expect(JSON.stringify(r.json())).not.toContain('passwordHash');
+    expect((await pwLogin('treasurer.test@example.com', password)).statusCode).toBe(200);
+    const list = (await call('GET', '/api/roles/staff', sa)).json().data.find((s: { userId: number }) => s.userId === user.userId);
+    expect(list).toMatchObject({ hasPassword: true, email: 'treasurer.test@example.com' });
+    expect(JSON.stringify(list)).not.toContain(password);
+    const log = await prisma.auditLog.findFirst({ where: { action: 'user.create_staff', entityId: String(user.userId) } });
+    expect(log).toBeTruthy();
+    expect(JSON.stringify(log)).not.toContain(password);
+  });
+
+  it('is super-admin only, validates input and rejects duplicates', async () => {
+    const body = { name: 'Dup Person', email: 'dup.person@example.com', roleName: 'finance' };
+    expect((await call('POST', '/api/roles/staff-accounts', fin, body)).statusCode).toBe(403);
+    expect((await call('POST', '/api/roles/staff-accounts', head, body)).statusCode).toBe(403);
+    expect((await call('POST', '/api/roles/staff-accounts', sa, { ...body, roleName: 'head' })).statusCode).toBe(400);
+    expect((await call('POST', '/api/roles/staff-accounts', sa, { ...body, email: 'not-an-email' })).statusCode).toBe(400);
+    const a = await call('POST', '/api/roles/staff-accounts', sa, body);
+    expect(a.statusCode).toBe(201);
+    created.push(a.json().data.user.userId);
+    const dup = await call('POST', '/api/roles/staff-accounts', sa, { ...body, email: 'DUP.person@example.com' });
+    expect(dup.statusCode).toBe(409);
+    expect(dup.json().error.code).toBe('EMAIL_TAKEN');
+    expect((await call('POST', '/api/roles/staff-accounts', sa, { ...body, email: 'other.person@example.com', mobile: '9000000001' })).statusCode).toBe(409);
+  });
+
+  it('resets the password (old one fails, sessions revoked) and disable/enable blocks login', async () => {
+    const r = await call('POST', '/api/roles/staff-accounts', sa, { name: 'Reset Person', email: 'reset.person@example.com', roleName: 'admin' });
+    const { user, password } = r.json().data;
+    created.push(user.userId);
+    const first = await pwLogin('reset.person@example.com', password);
+    expect(first.statusCode).toBe(200);
+    expect((await call('POST', '/api/roles/staff-accounts/999999/reset-password', sa)).statusCode).toBe(404);
+    expect((await call('POST', `/api/roles/staff-accounts/${user.userId}/reset-password`, fin)).statusCode).toBe(403);
+    const reset = await call('POST', `/api/roles/staff-accounts/${user.userId}/reset-password`, sa);
+    expect(reset.statusCode).toBe(200);
+    const next = reset.json().data.password as string;
+    expect(next).not.toBe(password);
+    expect((await pwLogin('reset.person@example.com', password)).statusCode).toBe(401);
+    expect((await pwLogin('reset.person@example.com', next)).statusCode).toBe(200);
+    expect(await prisma.session.count({ where: { userId: user.userId, revokedAt: null } })).toBe(1); // only the post-reset login
+
+    expect((await call('PATCH', `/api/roles/staff-accounts/${user.userId}`, sa, { status: 'BOGUS' })).statusCode).toBe(400);
+    expect((await call('PATCH', `/api/roles/staff-accounts/${user.userId}`, sa, { status: 'DISABLED' })).statusCode).toBe(200);
+    expect(await prisma.session.count({ where: { userId: user.userId, revokedAt: null } })).toBe(0);
+    expect((await pwLogin('reset.person@example.com', next)).statusCode).toBe(401);
+    expect((await call('PATCH', `/api/roles/staff-accounts/${user.userId}`, sa, { status: 'ACTIVE' })).statusCode).toBe(200);
+    expect((await pwLogin('reset.person@example.com', next)).statusCode).toBe(200);
+  });
+
+  it('cannot disable yourself or the last super admin', async () => {
+    const me = await prisma.user.findUniqueOrThrow({ where: { mobile: '9000000001' } });
+    const self = await call('PATCH', `/api/roles/staff-accounts/${me.id}`, sa, { status: 'DISABLED' });
+    expect(self.statusCode).toBe(409);
+    expect(self.json().error.code).toBe('SELF');
+    // another actor holding roles.manage (temporarily granted to the admin role) tries to disable the only super admin
+    const adminRole = await prisma.role.findUniqueOrThrow({ where: { name: 'admin' }, include: { permissions: true } });
+    const had = adminRole.permissions.some((p) => p.perm === 'roles.manage');
+    if (!had) await prisma.rolePermission.create({ data: { roleId: adminRole.id, perm: 'roles.manage' } });
+    try {
+      const r = await call('POST', '/api/roles/staff-accounts', sa, { name: 'Second Admin', email: 'second.admin@example.com', roleName: 'admin' });
+      created.push(r.json().data.user.userId);
+      const tok = (await pwLogin('second.admin@example.com', r.json().data.password)).json().data.accessToken as string;
+      const last = await call('PATCH', `/api/roles/staff-accounts/${me.id}`, tok, { status: 'DISABLED' });
+      expect(last.statusCode).toBe(409);
+      expect(last.json().error.code).toBe('LAST_SUPER_ADMIN');
+    } finally {
+      if (!had) await prisma.rolePermission.deleteMany({ where: { roleId: adminRole.id, perm: 'roles.manage' } });
+    }
   });
 });

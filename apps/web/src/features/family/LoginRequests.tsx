@@ -24,12 +24,12 @@ export default function LoginRequests() {
   };
 
   const columns: Column<LoginRequest>[] = [
-    { key: 'person', header: t('admin.person'), render: (r) => <div><p className="font-semibold">{r.person.name}</p><p className="text-sm text-muted">{t(relationKey(r.person.relation))} · {formatMobile(r.person.mobile)}</p></div> },
-    { key: 'family', header: t('admin.family'), hideOnMobile: true, render: (r) => <div><p>{r.family.membershipNo ?? '—'} · {r.family.headName ?? '—'}</p><p className="text-sm text-muted">{r.family.zone ?? ''}</p></div> },
-    { key: 'date', header: t('admin.requested'), hideOnMobile: true, render: (r) => <span>{fmtDate(r.createdAt)}</span> },
-    { key: 'status', header: t('admin.status'), render: (r) => <div><StatusBadge status={r.status} />{r.status === 'REJECTED' && r.remarks ? <p className="mt-1 max-w-[220px] text-xs text-muted">{r.remarks}</p> : null}</div> },
+    { key: 'person', mobile: 'title', header: t('admin.person'), render: (r) => <div><p className="font-semibold">{r.person.name}</p><p className="text-sm text-muted">{t(relationKey(r.person.relation))} · {formatMobile(r.person.mobile)}</p></div> },
+    { key: 'family', mobile: 'subtitle', header: t('admin.family'), hideOnMobile: true, render: (r) => <div><p>{r.family.membershipNo ?? '—'} · {r.family.headName ?? '—'}</p><p className="text-sm text-muted">{r.family.zone ?? ''}</p></div> },
+    { key: 'date', header: t('admin.requested'), hideOnMobile: true, render: (r) => <span className="whitespace-nowrap">{fmtDate(r.createdAt)}</span> },
+    { key: 'status', mobile: 'badge', header: t('admin.status'), render: (r) => <div><StatusBadge status={r.status} />{r.status === 'REJECTED' && r.remarks ? <p className="mt-1 max-w-[220px] text-xs text-muted">{r.remarks}</p> : null}</div> },
     {
-      key: 'actions', header: '', align: 'right',
+      key: 'actions', mobile: 'actions', header: '', align: 'right',
       render: (r) => r.status === 'PENDING'
         ? (
           <div className="flex justify-end gap-2">

@@ -46,13 +46,13 @@ export default function AdminRegistrations() {
 
   const head = (r: Registration) => r.family.persons.find((p) => p.isHead);
   const columns: Column<Registration>[] = [
-    { key: 'id', header: '#', render: (r) => r.id },
-    { key: 'head', header: t('admin.applicant'), render: (r) => <div><p className="font-semibold">{r.headName}</p><p className="text-sm text-muted">{formatMobile(head(r)?.mobile)}</p></div> },
-    { key: 'zone', header: t('admin.zone'), hideOnMobile: true, render: (r) => <div><p>{r.family.zone ?? '—'}</p><p className="text-sm text-muted">{r.family.area ?? ''}</p></div> },
+    { key: 'id', mobile: 'hidden', header: '#', render: (r) => r.id },
+    { key: 'head', mobile: 'title', header: t('admin.applicant'), render: (r) => <div><p className="font-semibold">{r.headName}</p><p className="text-sm text-muted">{formatMobile(head(r)?.mobile)}</p></div> },
+    { key: 'zone', mobile: 'subtitle', header: t('admin.zone'), hideOnMobile: true, render: (r) => <div><p>{r.family.zone ?? '—'}</p><p className="text-sm text-muted">{r.family.area ?? ''}</p></div> },
     { key: 'members', header: t('admin.members'), hideOnMobile: true, align: 'center', render: (r) => r.family.persons.length },
     { key: 'date', header: t('admin.submitted'), hideOnMobile: true, render: (r) => fmtDate(r.submittedAt) },
-    { key: 'status', header: t('admin.status'), render: (r) => <StatusBadge status={r.status} /> },
-    { key: 'view', header: '', align: 'right', render: (r) => <Button size="sm" variant="outline" onClick={(e) => { e.stopPropagation(); setOpen(r); }}>{t('admin.review')}</Button> },
+    { key: 'status', mobile: 'badge', header: t('admin.status'), render: (r) => <StatusBadge status={r.status} /> },
+    { key: 'view', mobile: 'actions', header: '', align: 'right', render: (r) => <Button size="sm" variant="outline" onClick={(e) => { e.stopPropagation(); setOpen(r); }}>{t('admin.review')}</Button> },
   ];
   const cur = open ? (q.data?.data.find((r) => r.id === open.id) ?? open) : null;
 

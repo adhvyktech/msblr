@@ -1,4 +1,6 @@
-import type { HTMLAttributes, ReactNode } from 'react';
+import { useEffect, useRef, useState, type HTMLAttributes, type ReactNode } from 'react';
+import { MoreHorizontal } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import type { LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/cn';
@@ -24,9 +26,24 @@ export function Card({ padded = true, tone = 'default', className, ...rest }: Ca
   );
 }
 
-export function PageHeader({ title, subtitle, actions, back, className }: {
-  title: ReactNode; subtitle?: ReactNode; actions?: ReactNode; back?: ReactNode; className?: string;
+/**
+ * `actions` are always inline (keep to one primary button). `moreActions` are secondary (Export, Import, ...):
+ * inline on sm+, collapsed behind a "More" menu on phones. They stay mounted so their own dialogs/inputs keep working.
+ */
+export function PageHeader({ title, subtitle, actions, moreActions, back, className }: {
+  title: ReactNode; subtitle?: ReactNode; actions?: ReactNode; moreActions?: ReactNode; back?: ReactNode; className?: string;
 }) {
+  const { t } = useTranslation('common');
+  const [open, setOpen] = useState(false);
+  const wrap = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const down = (e: Event) => { if (wrap.current && !wrap.current.contains(e.target as Node) && !(e.target as HTMLElement).closest?.('[role="dialog"]')) setOpen(false); };
+    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
+    document.addEventListener('pointerdown', down);
+    document.addEventListener('keydown', key);
+    return () => { document.removeEventListener('pointerdown', down); document.removeEventListener('keydown', key); };
+  }, [open]);
   return (
     <header className={cn('mb-5 flex flex-wrap items-start justify-between gap-3', className)}>
       <div className="min-w-0">
@@ -34,7 +51,31 @@ export function PageHeader({ title, subtitle, actions, back, className }: {
         <h1 className="text-2xl sm:text-3xl">{title}</h1>
         {subtitle ? <p className="mt-1 text-muted">{subtitle}</p> : null}
       </div>
-      {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
+      {actions || moreActions ? (
+        <div className="flex flex-wrap items-center gap-2 max-sm:w-full">
+          {actions}
+          {moreActions ? (
+            <div ref={wrap} className="relative sm:contents">
+              <button
+                type="button" aria-haspopup="true" aria-expanded={open} onClick={() => setOpen((v) => !v)}
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-theme-sm border border-line bg-surface px-3 font-semibold hover:bg-ink/5 sm:hidden"
+              >
+                <MoreHorizontal size={20} aria-hidden />{t('actions.more')}
+              </button>
+              <div
+                role="group" aria-label={t('actions.more')}
+                className={cn(
+                  open ? 'flex' : 'hidden',
+                  'absolute right-0 top-full z-30 mt-2 w-64 max-w-[85vw] flex-col gap-2 rounded-theme border border-line bg-surface p-2 shadow-pop [&>*]:w-full [&_button]:w-full [&_button]:min-h-[44px] [&_a]:w-full [&_a]:min-h-[44px]',
+                  'sm:static sm:mt-0 sm:flex sm:w-auto sm:max-w-none sm:flex-row sm:flex-wrap sm:items-center sm:border-0 sm:bg-transparent sm:p-0 sm:shadow-none sm:[&>*]:w-auto sm:[&_button]:w-auto sm:[&_a]:w-auto',
+                )}
+              >
+                {moreActions}
+              </div>
+            </div>
+          ) : null}
+        </div>
+      ) : null}
     </header>
   );
 }
