@@ -24,7 +24,7 @@ workflows:
             echo "GOOGLE_SERVICES_JSON not set - building without push"
           fi
       - name: Capacitor sync
-        script: cd apps/web && npx cap sync android
+        script: npm run build:app -w @msblr/web && cd apps/web && npx cap sync android
       - name: Set signing config and build
         script: |
           cd apps/web/android
@@ -75,7 +75,7 @@ workflows:
             echo "GOOGLE_SERVICE_INFO_PLIST not set - building without Firebase"
           fi
       - name: Capacitor sync
-        script: cd apps/web && npx cap sync ios
+        script: npm run build:app -w @msblr/web && cd apps/web && npx cap sync ios
       - name: Resolve native dependencies
         # Capacitor 9 iOS uses Swift Package Manager (no Podfile). Only run pod install if a Podfile exists.
         script: |

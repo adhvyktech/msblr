@@ -34,3 +34,7 @@ apps/web/ios/DerivedData/
 *.p12
 *.p8
 *.mobileprovision
+
+# app build modes hold only public values (API URL, app-mode flag) - must be in git for CI builds
+!apps/web/.env.app
+!apps/web/.env.apptest
