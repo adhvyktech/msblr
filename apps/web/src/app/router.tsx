@@ -5,6 +5,8 @@ import { MemberLayout } from '@/components/layout/MemberLayout';
 import { AdminLayout } from '@/components/layout/AdminLayout';
 import { RequireAuth, RequireStaff } from '@/lib/guards';
 import NotFound from '@/features/shell/pages/NotFound';
+import { APP_MODE } from '@/lib/appMode';
+import { AppPublicLayout } from '@/components/layout/AppPublicLayout';
 import { RootIndex, RootLayout } from '@/features/site/RootGate';
 
 /**
@@ -32,6 +34,9 @@ function collect(kind: keyof FeatureRoutes): RouteObject[] {
   return all.filter((r) => !isPlaceholder(r) || !real.has(key(r)));
 }
 
+// Marketing pages that do not exist in the app build.
+const WEBSITE_ONLY = ['about', 'public-events', 'trusts-info'];
+
 const memberAll = collect('memberRoutes');
 const homeRoute = memberAll.find((r) => r.index);
 const memberRest = memberAll.filter((r) => r !== homeRoute);
@@ -40,7 +45,7 @@ export const router = createBrowserRouter([
   // "/": public landing when logged out, member home when logged in (no flash: spinner while auth resolves)
   { path: '/', element: <RootLayout />, children: [{ index: true, element: <RootIndex member={homeRoute?.element} /> }] },
   { element: <AuthLayout />, children: collect('authRoutes') },
-  { element: <PublicLayout />, children: collect('publicRoutes') },
+  { element: APP_MODE ? <AppPublicLayout /> : <PublicLayout />, children: collect('publicRoutes').filter((r) => !APP_MODE || !WEBSITE_ONLY.includes(r.path ?? '')) },
   { element: <RequireAuth />, children: [{ element: <MemberLayout />, children: memberRest }] },
   {
     path: '/admin',

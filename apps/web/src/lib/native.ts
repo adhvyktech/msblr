@@ -3,6 +3,7 @@
  * statically; plugin packages are lazy-imported inside native-only code paths.
  */
 import { Capacitor } from '@capacitor/core';
+import { APP_MODE } from './appMode';
 
 export const isNative = Capacitor.isNativePlatform();
 export const nativePlatform = Capacitor.getPlatform() as 'android' | 'ios' | 'web';
@@ -18,7 +19,11 @@ export function classifyUrl(href: string): Kind {
   try { u = new URL(href, window.location.href); } catch { return 'internal'; }
   if (SYSTEM_SCHEMES.includes(u.protocol)) return 'system';
   if (u.protocol !== 'http:' && u.protocol !== 'https:') return 'internal';
-  if (OWN_HOST.test(u.hostname)) return 'internal';
+  // The app's own pages (bundled app: https://localhost / capacitor://localhost) always stay in the app.
+  if (u.origin === window.location.origin) return 'internal';
+  // In the bundled app, msblr.com links (e.g. receipt PDFs under /files) are not app screens: open them in the in-app browser
+  // so the app's webview never navigates away to the website. In the old remote-url shell they were the app itself.
+  if (OWN_HOST.test(u.hostname)) return APP_MODE ? 'browser' : 'internal';
   if (SYSTEM_HOSTS.test(u.hostname) || (/^(www\.)?google\.[a-z.]+$/i.test(u.hostname) && u.pathname.startsWith('/maps'))) return 'system';
   return 'browser';
 }
@@ -65,8 +70,10 @@ export async function syncStatusBar(): Promise<void> {
   try {
     const { StatusBar, Style } = await import('@capacitor/status-bar');
     const c = getComputedStyle(document.documentElement).getPropertyValue('--primary').trim() || '#C2501E';
-    await StatusBar.setStyle({ style: Style.Dark }); // light icons on the orange header
-    if (nativePlatform === 'android') await StatusBar.setBackgroundColor({ color: c });
+    // Orange login/splash => light icons (Style.Dark); every other screen is light => dark icons (Style.Light).
+    const onOrange = ['/login', '/admin-login'].some((p) => window.location.pathname.startsWith(p)) && APP_MODE;
+    await StatusBar.setStyle({ style: onOrange || !APP_MODE ? Style.Dark : Style.Light });
+    void c; // status bar is transparent edge-to-edge; the page paints behind it (header uses pt-safe)
   } catch { /* plugin unavailable */ }
 }
 

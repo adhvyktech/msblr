@@ -9,9 +9,11 @@ import { ThemeProvider } from './theme';
 import { AuthProvider } from '@/lib/auth';
 import { ToastProvider } from '@/components/ui/Toast';
 import { ApiError } from '@/lib/api';
+import { APP_MODE } from '@/lib/appMode';
 import { initNative, isNative } from '@/lib/native';
 
 initNative();
+if (APP_MODE && 'serviceWorker' in navigator) void navigator.serviceWorker.getRegistrations().then((rs) => rs.forEach((r) => void r.unregister()));
 const NativeShell = isNative ? lazy(() => import('@/components/native/NativeShell')) : null;
 
 const queryClient = new QueryClient({

@@ -18,7 +18,9 @@
       "privacy": "Privacy",
       "subscription": "Subscription",
       "business": "My business",
-      "advertise": "Advertise with us"
+      "advertise": "Advertise with us",
+      "privacyPolicy": "Privacy Policy",
+      "terms": "Terms of Use"
     }
   },
   "admin": {

@@ -18,6 +18,13 @@ const LOCK_MS = 15 * 60_000;
 const passwordLoginSchema = z.object({ email: z.string().trim().min(3).max(254), password: z.string().min(1).max(1024), trustDevice: z.boolean().optional() });
 const passwordChangeSchema = z.object({ currentPassword: z.string().min(1).max(1024), newPassword: z.string().min(1).max(1024) });
 
+/** Native app clients (header X-Msblr-Client: app) get the refresh token in the JSON body instead of relying on cookies. */
+const isAppClient = (req: { headers: Record<string, unknown> }) => String(req.headers['x-msblr-client'] ?? '').toLowerCase() === 'app';
+function appPlatform(req: { headers: Record<string, unknown> }): string {
+  const p = String(req.headers['x-msblr-platform'] ?? '').toLowerCase();
+  return p === 'android' || p === 'ios' ? p : 'app';
+}
+
 const OTP_TTL_MS = 5 * 60_000;
 const MAX_ATTEMPTS = 5;
 const MAX_SENDS = 3;
@@ -107,7 +114,8 @@ const routes: FastifyPluginAsync = async (app) => {
       await prisma.otpRequest.updateMany({ where: { mobile: b.mobile, consumed: false }, data: { consumed: true } });
     }
 
-    const platform = b.platform ?? 'web';
+    const app = isAppClient(req);
+    const platform = app ? appPlatform(req) : (b.platform ?? 'web');
     const s = await createSession(user.id, { trustDevice: b.trustDevice, deviceName: b.deviceName ?? (req.headers['user-agent'] as string | undefined)?.slice(0, 80), platform });
     await prisma.user.update({ where: { id: user.id }, data: { lastLoginAt: new Date() } });
     const u = (await loadAuthUser(user.id, s.sessionId))!;
@@ -118,7 +126,7 @@ const routes: FastifyPluginAsync = async (app) => {
       data: {
         accessToken,
         expiresIn: ACCESS_TTL_SEC,
-        ...(platform !== 'web' ? { refreshToken: s.refreshToken } : {}),
+        ...(app || platform !== 'web' ? { refreshToken: s.refreshToken } : {}),
         user: { id: u.id, name: u.name, mobile: u.mobile, roles: u.roles, isStaff: u.isStaff, isHead: u.isHead, language: u.language },
       },
     };
@@ -150,7 +158,7 @@ const routes: FastifyPluginAsync = async (app) => {
       await audit(req, { action: 'auth.login_failed', entity: 'user', entityId: user.id, summary: `Failed password sign-in for ${email}`, actor: { userId: null, name: email } });
       throw invalid();
     }
-    const s = await createSession(user.id, { trustDevice: b.trustDevice, deviceName: (req.headers['user-agent'] as string | undefined)?.slice(0, 80), platform: 'web' });
+    const s = await createSession(user.id, { trustDevice: b.trustDevice, deviceName: (req.headers['user-agent'] as string | undefined)?.slice(0, 80), platform: isAppClient(req) ? appPlatform(req) : 'web' });
     await prisma.user.update({ where: { id: user.id }, data: { lastLoginAt: new Date(), failedLogins: 0, lockedUntil: null } });
     const u = (await loadAuthUser(user.id, s.sessionId))!;
     const accessToken = signAccess(u, s.sessionId);
@@ -160,6 +168,7 @@ const routes: FastifyPluginAsync = async (app) => {
       data: {
         accessToken,
         expiresIn: ACCESS_TTL_SEC,
+        ...(isAppClient(req) ? { refreshToken: s.refreshToken } : {}),
         user: { id: u.id, name: u.name, mobile: u.mobile, email: u.email, hasPassword: u.hasPassword, roles: u.roles, isStaff: u.isStaff, isHead: u.isHead, language: u.language },
       },
     };
@@ -193,7 +202,7 @@ const routes: FastifyPluginAsync = async (app) => {
       const r = await rotateRefresh(token);
       const persistent = r.expiresAt.getTime() - Date.now() > 36 * 3600_000;
       setRefreshCookie(reply, r.refreshToken, r.expiresAt, persistent);
-      const fromBody = !req.cookies[REFRESH_COOKIE];
+      const fromBody = !req.cookies[REFRESH_COOKIE] || isAppClient(req);
       return { data: { accessToken: r.accessToken, expiresIn: ACCESS_TTL_SEC, ...(fromBody ? { refreshToken: r.refreshToken } : {}) } };
     } catch (e) {
       clearRefreshCookie(reply);

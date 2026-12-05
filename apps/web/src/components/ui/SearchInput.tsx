@@ -21,7 +21,7 @@ export function SearchInput({ value, onSearch, placeholder, delay = 350, classNa
   return (
     <form
       role="search" onSubmit={(e) => { e.preventDefault(); fire(text); }}
-      className={cn('relative flex min-h-[48px] items-center border-[1.5px] border-line bg-surface focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/25', rounded ? 'rounded-full' : 'rounded-theme-sm', className)}
+      className={cn('relative flex min-h-[48px] min-w-0 items-center border-[1.5px] border-line bg-surface focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/25', rounded ? 'rounded-full' : 'rounded-theme-sm', className)}
     >
       <Search size={18} className="pointer-events-none ml-3.5 shrink-0 text-muted" aria-hidden />
       <input

@@ -45,7 +45,7 @@ export function Modal({ open, onClose, title, children, footer, size = 'md', dis
       <div className="absolute inset-0 animate-[fade-in_.15s] bg-black/50" onClick={dismissible ? onClose : undefined} aria-hidden />
       <div
         ref={ref} role="dialog" aria-modal="true" tabIndex={-1}
-        className={cn('relative flex max-h-[92vh] w-full animate-[pop-in_.18s] flex-col rounded-t-3xl bg-surface shadow-pop sm:rounded-theme',
+        className={cn('relative flex max-h-[92vh] w-full animate-[pop-in_.18s] flex-col rounded-t-3xl bg-surface pb-safe shadow-pop sm:rounded-theme sm:pb-0',
           size === 'sm' && 'sm:max-w-sm', size === 'md' && 'sm:max-w-lg', size === 'lg' && 'sm:max-w-3xl')}
       >
         {title ? (
@@ -74,7 +74,7 @@ export function Drawer({ open, onClose, title, children, side = 'left', width = 
       <div
         ref={ref} role="dialog" aria-modal="true" aria-label={typeof title === 'string' ? title : undefined} tabIndex={-1}
         style={{ width: `min(${width}px, 86vw)` }}
-        className={cn('absolute top-0 flex h-full flex-col bg-surface shadow-pop', side === 'left' ? 'left-0 animate-[slide-left_.2s]' : 'right-0 animate-[slide-right_.2s]')}
+        className={cn('absolute top-0 flex h-full flex-col bg-surface pb-safe pt-safe shadow-pop', side === 'left' ? 'left-0 animate-[slide-left_.2s]' : 'right-0 animate-[slide-right_.2s]')}
       >
         <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-3">
           <div className="font-head text-lg">{title}</div>

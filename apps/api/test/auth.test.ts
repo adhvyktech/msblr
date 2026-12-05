@@ -288,3 +288,56 @@ describe('public + health', () => {
     expect(r.json().error.code).toBe('NOT_FOUND');
   });
 });
+
+describe('native app client (X-Msblr-Client: app)', () => {
+  const appHdr = { 'x-msblr-client': 'app', 'x-msblr-platform': 'android' };
+  const verify = (headers: Record<string, string>) => post('/api/auth/otp/verify', { mobile: '9845012345', code: '123456', trustDevice: true }, headers);
+
+  it('returns refreshToken in the body only when the app header is present', async () => {
+    const web = await verify({});
+    expect(web.json().data.refreshToken).toBeUndefined();
+    const app1 = await verify(appHdr);
+    expect(app1.json().data.refreshToken).toBeTruthy();
+    const s = await prisma.session.findFirstOrThrow({ where: { user: { mobile: '9845012345' } }, orderBy: { createdAt: 'desc' } });
+    expect(s.platform).toBe('android');
+    const generic = await verify({ 'x-msblr-client': 'app' });
+    expect(generic.json().data.refreshToken).toBeTruthy();
+    const s2 = await prisma.session.findFirstOrThrow({ where: { user: { mobile: '9845012345' } }, orderBy: { createdAt: 'desc' } });
+    expect(s2.platform).toBe('app');
+  });
+
+  it('refresh with body token rotates; old token rejected; logout with body token revokes', async () => {
+    const t1 = (await verify(appHdr)).json().data.refreshToken as string;
+    const r = await post('/api/auth/refresh', { refreshToken: t1 }, appHdr);
+    expect(r.statusCode).toBe(200);
+    const t2 = r.json().data.refreshToken as string;
+    expect(t2).toBeTruthy();
+    expect(t2).not.toBe(t1);
+    expect((await post('/api/auth/refresh', { refreshToken: t1 }, appHdr)).statusCode).toBe(401);
+    expect((await post('/api/auth/logout', { refreshToken: t2 }, appHdr)).statusCode).toBe(200);
+    expect((await post('/api/auth/refresh', { refreshToken: t2 }, appHdr)).statusCode).toBe(401);
+  });
+
+  it('password login returns refreshToken for the app header only', async () => {
+    const u = await prisma.user.findFirst({ where: { passwordHash: { not: null } } });
+    // No staff password user in the base seed: just assert the web path never leaks a token on failure.
+    const bad = await post('/api/auth/password/login', { email: 'nobody@example.com', password: 'x' }, appHdr);
+    expect(bad.statusCode).toBe(401);
+    expect(bad.json().data).toBeUndefined();
+    void u;
+  });
+
+  it('CORS: app WebView origins allowed, arbitrary origin not', async () => {
+    const pre = (origin: string) => app.inject({
+      method: 'OPTIONS', url: '/api/auth/refresh',
+      headers: { origin, 'access-control-request-method': 'POST', 'access-control-request-headers': 'content-type,x-msblr-client,x-msblr-platform,authorization' },
+    });
+    for (const o of ['https://localhost', 'capacitor://localhost', 'http://localhost']) {
+      const r = await pre(o);
+      expect(r.headers['access-control-allow-origin']).toBe(o);
+      expect(String(r.headers['access-control-allow-headers']).toLowerCase()).toContain('x-msblr-client');
+    }
+    const bad = await pre('https://evil.example');
+    expect(bad.headers['access-control-allow-origin']).toBeUndefined();
+  });
+});

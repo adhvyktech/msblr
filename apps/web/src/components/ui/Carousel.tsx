@@ -61,7 +61,7 @@ export function Carousel({ items, className, height = 220, autoPlay = true, labe
             <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent" />
             {it.ad ? <span className="absolute right-2 top-2 z-10 rounded bg-black/55 px-1.5 py-0.5 text-[10px] font-semibold tracking-wider">AD</span> : null}
             {it.content ?? (
-              <div className="absolute inset-x-5 bottom-5 pr-16">
+              <div className={cn("absolute inset-x-5 bottom-5 pr-16 transition-opacity", active ? "opacity-100 duration-300 delay-300" : "opacity-0 duration-150")}>
                 {it.kicker ? <div className="text-[11px] font-bold uppercase tracking-[0.12em] opacity-90">{it.kicker}</div> : null}
                 {it.title ? <div className="font-head text-xl leading-tight sm:text-2xl" style={{ fontWeight: 'var(--hw)' }}>{it.title}</div> : null}
                 {it.subtitle ? <div className="mt-0.5 text-sm opacity-90">{it.subtitle}</div> : null}

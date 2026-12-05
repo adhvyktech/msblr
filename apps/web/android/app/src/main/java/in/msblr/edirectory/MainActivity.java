@@ -2,7 +2,6 @@ package in.msblr.edirectory;
 
 import android.os.Bundle;
 import android.webkit.JavascriptInterface;
-import androidx.activity.EdgeToEdge;
 import com.getcapacitor.BridgeActivity;
 
 public class MainActivity extends BridgeActivity {
@@ -10,7 +9,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        EdgeToEdge.enable(this);
+        // Edge-to-edge and insets are handled by Capacitor's SystemBars (insetsHandling: 'css') — see capacitor.config.ts.
     }
 
     @Override

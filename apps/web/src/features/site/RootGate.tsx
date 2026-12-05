@@ -5,6 +5,7 @@ import { useAuth } from '@/lib/auth';
 import { Spinner } from '@/components/ui/States';
 import { MemberLayout } from '@/components/layout/MemberLayout';
 import { PublicLayout } from '@/components/layout/PublicLayout';
+import { APP_MODE } from '@/lib/appMode';
 import Landing from './pages/Landing';
 
 const Loading = () => (
@@ -15,6 +16,7 @@ const Loading = () => (
 export function RootLayout() {
   const { status } = useAuth();
   if (status === 'loading') return <Loading />;
+  if (APP_MODE && status !== 'authed') return <Navigate to="/login" replace />;
   return status === 'authed' ? <MemberLayout /> : <PublicLayout />;
 }
 
@@ -24,7 +26,7 @@ export function RootLayout() {
  */
 export function RootIndex({ member }: { member: ReactNode }) {
   const { status, isStaff } = useAuth();
-  if (status !== 'authed') return <Landing />;
+  if (status !== 'authed') return APP_MODE ? <Navigate to="/login" replace /> : <Landing />;
   if (isStaff && !wantsMemberView()) return <Navigate to="/admin" replace />;
   return <>{member}</>;
 }

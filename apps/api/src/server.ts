@@ -21,6 +21,9 @@ interface ModuleExports {
   rootRoutes?: FastifyPluginAsync;
 }
 
+/** WebView origins of the bundled Capacitor app (Android https/http scheme, iOS capacitor scheme). */
+const APP_ORIGINS = ['https://localhost', 'http://localhost', 'capacitor://localhost', 'ionic://localhost'];
+
 export async function buildApp(): Promise<FastifyInstance> {
   const app = Fastify({
     logger: env.NODE_ENV === 'test' ? false : { level: env.NODE_ENV === 'production' ? 'info' : 'warn' },
@@ -30,9 +33,10 @@ export async function buildApp(): Promise<FastifyInstance> {
 
   await app.register(helmet, { crossOriginResourcePolicy: { policy: 'cross-origin' }, contentSecurityPolicy: false });
   await app.register(cors, {
-    origin: env.CORS_ORIGINS.split(',').map((s) => s.trim()).filter(Boolean),
+    origin: [...env.CORS_ORIGINS.split(',').map((s) => s.trim()).filter(Boolean), ...APP_ORIGINS],
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Authorization', 'Content-Type', 'X-Msblr-Client', 'X-Msblr-Platform'],
   });
   await app.register(cookie);
   await app.register(multipart, { limits: { fileSize: MAX_UPLOAD_BYTES, files: 1, fields: 10 } });

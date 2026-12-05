@@ -6,7 +6,9 @@ import { VitePWA } from 'vite-plugin-pwa';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
-export default defineConfig({
+export default defineConfig(({ mode }) => {
+  const isApp = mode === 'app' || mode === 'apptest';
+  return {
   resolve: { alias: { '@': path.resolve(here, 'src') } },
   server: {
     port: 5173,
@@ -17,7 +19,7 @@ export default defineConfig({
   },
   plugins: [
     react(),
-    VitePWA({
+    ...(isApp ? [] : [VitePWA({
       registerType: 'autoUpdate',
       includeAssets: ['brand/favicon-32.png', 'brand/apple-touch-icon.png'],
       manifest: {
@@ -37,8 +39,9 @@ export default defineConfig({
         navigateFallbackDenylist: [/^\/api/, /^\/files/],
         globPatterns: ['**/*.{js,css,html,png,svg,woff2}'],
       },
-    }),
+    })]),
   ],
-  build: { chunkSizeWarningLimit: 1200 },
+  build: { chunkSizeWarningLimit: 1200, ...(isApp ? { outDir: 'dist-app' } : {}) },
   test: { environment: 'jsdom', globals: true, setupFiles: ['./src/test-setup.ts'] },
+  };
 });

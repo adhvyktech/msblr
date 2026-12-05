@@ -1,4 +1,5 @@
 import { setMemberView } from '@/lib/viewMode';
+import { APP_MODE } from '@/lib/appMode';
 import { useCallback, useEffect, useRef, useState, type ClipboardEvent, type KeyboardEvent } from 'react';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, Clock, Info, ShieldAlert, UserPlus } from 'lucide-react';
@@ -145,6 +146,7 @@ export default function Login() {
           <div className="mt-6 border-t border-line pt-5 text-center">
             <p className="text-sm text-muted">{t('newHere')}</p>
             <Link to="/register" className="mt-1 inline-flex min-h-[44px] items-center gap-2 font-semibold text-primary underline"><UserPlus size={18} aria-hidden />{t('registerLink')}</Link>
+            {APP_MODE ? <div><Link to="/admin-login" className="inline-flex min-h-[44px] items-center text-xs text-muted underline">{t('adminSignIn')}</Link></div> : null}
           </div>
         </form>
       ) : (

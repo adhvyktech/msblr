@@ -6,6 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit -p tsconfig.json && vite build",
+    "build:app": "tsc --noEmit -p tsconfig.json && vite build --mode app",
+    "build:app-test": "tsc --noEmit -p tsconfig.json && vite build --mode apptest",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run --passWithNoTests",
     "preview": "vite preview"

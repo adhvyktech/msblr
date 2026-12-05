@@ -11,7 +11,9 @@ import { fileSrc } from '@/lib/api';
 import { nativePlatform, openExternal, pushSupported, syncStatusBar } from '@/lib/native';
 import { router } from '@/app/router';
 import { useThemeVariant } from '@/app/theme';
+import { APP_MODE } from '@/lib/appMode';
 
+const TAB_ROOTS = ['/members', '/business', '/events', '/me', '/trusts', '/contacts'];
 const PUSH_ASKED = 'msblr_push_notnow';
 const WEEK = 7 * 24 * 3600 * 1000;
 let pushWired = false;
@@ -22,6 +24,7 @@ export default function NativeShell() {
   const { t } = useTranslation('common');
   const variant = useThemeVariant();
   useEffect(() => { void syncStatusBar(); }, [variant]);
+  useEffect(() => (APP_MODE ? router.subscribe(() => { void syncStatusBar(); }) : undefined), []);
   return (
     <>
       <LaunchOverlay />
@@ -121,8 +124,10 @@ function BackHandler({ label }: { label: { title: string; body: string; yes: str
     void import('@capacitor/app').then(async ({ App }) => {
       const h = await App.addListener('backButton', ({ canGoBack }) => {
         const path = router.state.location.pathname;
-        if (path !== '/' && canGoBack) window.history.back();
-        else if (path !== '/') void router.navigate('/', { replace: true });
+        const root = path === '/' || (APP_MODE && ['/login', '/admin-login'].includes(path.replace(/\/$/, '')));
+        if (APP_MODE && TAB_ROOTS.includes(path)) void router.navigate('/', { replace: true });
+        else if (!root && canGoBack) window.history.back();
+        else if (!root) void router.navigate('/', { replace: true });
         else setConfirm(true);
       });
       if (dead) void h.remove(); else remove = () => void h.remove();

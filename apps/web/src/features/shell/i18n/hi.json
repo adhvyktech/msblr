@@ -18,7 +18,9 @@
       "privacy": "गोपनीयता",
       "subscription": "सदस्यता",
       "business": "मेरा व्यापार",
-      "advertise": "हमारे साथ विज्ञापन करें"
+      "advertise": "हमारे साथ विज्ञापन करें",
+      "privacyPolicy": "गोपनीयता नीति",
+      "terms": "उपयोग की शर्तें"
     }
   },
   "admin": {

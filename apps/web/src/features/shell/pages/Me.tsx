@@ -14,7 +14,10 @@ const LINKS: { to: string; key: string; icon: LucideIcon }[] = [
   { to: '/me/subscription', key: 'subscription', icon: Wallet },
   { to: '/me/business', key: 'business', icon: Briefcase },
   { to: '/advertise', key: 'advertise', icon: Megaphone },
+  ...(APP_MODE ? [{ to: '/privacy', key: 'privacyPolicy', icon: Lock }, { to: '/terms', key: 'terms', icon: Lock }] : []),
 ];
+
+import { APP_MODE } from '@/lib/appMode';
 
 export default function Me() {
   const { t } = useTranslation('shell');

@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { api, refreshSession, setAccessToken, setAuthLostHandler } from './api';
+import { api, getStoredRt, refreshSession, setAccessToken, setAuthLostHandler, setStoredRt } from './api';
+import { APP_MODE } from './appMode';
 
 export interface PublicPerson {
   id: number; familyId: number; name: string; isHead: boolean; relation: string | null; gender: string | null;
@@ -57,6 +58,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const clear = useCallback(() => {
     setAccessToken(null);
+    void setStoredRt(null);
     setMe(null);
     setStatus('anon');
     qc.clear();
@@ -82,17 +84,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     can: (...perms) => !!me && perms.some((p) => me.perms.includes(p)),
     requestOtp: (mobile) => api.post('/api/auth/otp/request', { mobile }),
     verifyOtp: async (mobile, code, trustDevice) => {
-      const r = await api.post<{ accessToken: string }>('/api/auth/otp/verify', { mobile, code, trustDevice });
+      const r = await api.post<{ accessToken: string; refreshToken?: string }>('/api/auth/otp/verify', { mobile, code, trustDevice });
       setAccessToken(r.accessToken);
+      if (r.refreshToken) await setStoredRt(r.refreshToken);
       return loadMe();
     },
     passwordLogin: async (email, password, trustDevice) => {
-      const r = await api.post<{ accessToken: string }>('/api/auth/password/login', { email, password, trustDevice });
+      const r = await api.post<{ accessToken: string; refreshToken?: string }>('/api/auth/password/login', { email, password, trustDevice });
       setAccessToken(r.accessToken);
+      if (r.refreshToken) await setStoredRt(r.refreshToken);
       return loadMe();
     },
     logout: async () => {
-      try { await api.post('/api/auth/logout', {}); } catch { /* ignore */ }
+      try { await api.post('/api/auth/logout', APP_MODE ? { refreshToken: await getStoredRt() ?? undefined } : {}); } catch { /* ignore */ }
       clear();
     },
     reloadMe: async () => { if (status === 'authed') await loadMe(); },
