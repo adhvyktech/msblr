@@ -17,7 +17,7 @@
   - Staff roles land on `/admin` after login (verified live for all 7 demo roles, 2026-11-22); "Member app" switch per tab.
   - 2026-12-04: real member import on production — 1,359 families, 2,654 persons, 1,354 head logins, 1,242 photos (MEMBERS-only); demo data wiped; demo OTP allowlist removed; 0 staff accounts. Backups before (20261204-144517) and after (20261204-151355). Bundle built by Antigravity (`scripts/import-members/build-bundle.mjs`), importer `apps/api/scripts/import-members.ts`; bundle deleted from server.
   - 2026-12-04: added 12 new members from the Sabha 30-Nov file (now 1,371 families / 2,677 persons); K-089 email NOT changed (typo in source). 15 members missing from the 30-Nov file and B-209/B-210 await Sabha answers. Staff login: email/password at /admin-login (adhvyktech@gmail.com super admin).
-  - 2026-12-04: mobile app v1.0.0 — Capacitor 9 shell loading https://msblr.com (apps/web/android, apps/web/ios), push registration (needs Firebase), loading-screen ad, offline page, Codemagic config (codemagic.yaml, docs/MOBILE_APP.md). Debug APK built locally (Java 21 / Android Studio JBR). iOS not built yet (Codemagic). Profile/admin phone layout fixes.
+  - 2026-12-05: mobile app v1.0.0 in APP MODE — bundled, login-first (no website landing), API at https://msblr.com with app refresh tokens (X-Msblr-Client: app) + CORS for app origins; Capacitor 9 SystemBars insetsHandling=css. Tested on a Xiaomi (Android 14) over USB: login, all 5 tabs, back/exit, admin dashboard + drawer, live-server reachability. Final APK: ../MSBLR-app-v1.0.0-debug.apk. Test-against-local build: `CAP_APP_TEST=1` + `npm run build:app-test` + `adb reverse tcp:4000 tcp:4000`.
   - Public visitor website (landing redesigned in Direction C, about, events, trusts, privacy/terms drafts).
   - API suite 143/143 passing; root typecheck clean (last run 2026-11-19).
   - Deployed to VPS with Docker + Caddy HTTPS; SSH hardened (key-only, no root), ufw, fail2ban; nightly backups 02:15 UTC.
@@ -43,6 +43,6 @@
 - No off-server backup copy or uptime monitoring yet.
 
 ## Exact next action
-1. User tests debug APK + admin panel; collect bugs.
-2. Codemagic: connect repo, create upload keystore, add Firebase files when Sabha creates the project, ASC API key when Apple account exists.
+1. User decides: demo copy (demo.msblr.com, sample data, OTP 123456) and/or email logins for named office-bearers.
+2. Codemagic setup (connect repo, upload keystore; Firebase + ASC key when Sabha accounts exist).
 3. Apply Sabha answers (Questions_for_Sabha.txt).
