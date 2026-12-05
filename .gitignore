@@ -38,3 +38,6 @@ apps/web/ios/DerivedData/
 # app build modes hold only public values (API URL, app-mode flag) - must be in git for CI builds
 !apps/web/.env.app
 !apps/web/.env.apptest
+
+# shared emulator note belongs to another project (kept on disk, never committed here)
+docs/SHARED_ANDROID_EMULATOR.txt
