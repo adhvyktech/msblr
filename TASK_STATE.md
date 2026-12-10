@@ -47,3 +47,9 @@
 1. User decides: demo copy (demo.msblr.com, sample data, OTP 123456) and/or email logins for named office-bearers.
 2. Codemagic setup (connect repo, upload keystore; Firebase + ASC key when Sabha accounts exist).
 3. Apply Sabha answers (Questions_for_Sabha.txt).
+
+## 2026-12-10 — Firebase push enabled
+- Firebase project `msblr-e-directory` (Sabha Gmail). Files kept outside the repo in `..\firebase\`.
+- Production: `FCM_SERVICE_ACCOUNT` added to `deploy/.env.production` (backup `.env.production.bak-*` on server), API recreated; Google auth verified OK.
+- Android: `google-services.json` copied into `apps/web/android/app/` (gitignored); APK `MSBLR-app-v1.0.1-push-debug.apk` built. Not yet installed/tested on a device (0 device tokens so far).
+- Todo: Codemagic env group `firebase` → `GOOGLE_SERVICES_JSON` (base64) for release builds; iOS plist + APNs key after Apple account.
