@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MSBLR E-Directory — Admin Guide</title>
+<style>
+  @page { size: A4; margin: 16mm 15mm 18mm; }
+  body { font-family: "Segoe UI", Arial, sans-serif; color: #1f2328; font-size: 10.5pt; line-height: 1.5; }
+  h1 { font-size: 24pt; margin: 0 0 4px; color: #b4451f; }
+  h2 { font-size: 14pt; color: #b4451f; border-bottom: 2px solid #f0c9b5; padding-bottom: 3px; margin: 22px 0 8px; page-break-after: avoid; }
+  h3 { font-size: 11.5pt; margin: 14px 0 4px; page-break-after: avoid; }
+  p, li { margin: 3px 0; }
+  ol, ul { padding-left: 20px; margin: 4px 0 8px; }
+  table { border-collapse: collapse; width: 100%; margin: 6px 0 10px; page-break-inside: avoid; }
+  th, td { border: 1px solid #d8dde3; padding: 5px 7px; text-align: left; vertical-align: top; }
+  th { background: #fbf1ec; }
+  .cover { border-left: 6px solid #e0703b; padding: 6px 0 6px 14px; margin-bottom: 18px; }
+  .muted { color: #59636e; }
+  .tip, .warn { padding: 7px 10px; border-radius: 6px; margin: 8px 0; page-break-inside: avoid; }
+  .tip { background: #eef6ee; border: 1px solid #b9dcb9; }
+  .warn { background: #fdf3e7; border: 1px solid #f0cf9f; }
+  .path { font-family: Consolas, monospace; background: #f3f4f6; padding: 0 4px; border-radius: 3px; }
+  .section { page-break-inside: avoid; }
+  .brk { page-break-before: always; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <h1>MSBLR E-Directory</h1>
+  <div style="font-size:15pt">Admin guide for office-bearers</div>
+  <div class="muted">Maheshwari Sabha, Bengaluru · Website: msblr.com · Prepared by Adhvyk Tech Solution · Version 1.0, December 2026</div>
+</div>
+
+<p>This guide explains the day-to-day work in the admin panel: approving families, verifying payments, posting events and notices, and managing who can do what. It does not assume any technical knowledge.</p>
+
+<h2>1. Signing in</h2>
+<ol>
+  <li>Open <span class="path">msblr.com/admin-login</span> on a computer or phone (in the MSBLR app, tap <b>Admin sign-in</b> under the login form).</li>
+  <li>Enter the email and password given to you by the Super Admin, then press <b>Sign in</b>.</li>
+  <li>After signing in for the first time, change your password: open your name (top right) → <b>Change password</b>.</li>
+</ol>
+<div class="warn"><b>Security:</b> after 5 wrong passwords the account is locked for 15 minutes. Never share your password; each office-bearer gets their own login so the Activity log shows who did what. Sign out on shared computers.</div>
+<p class="muted">Members sign in with their mobile number and a one-time SMS code (OTP). Member OTP login starts once the Sabha's DLT SMS registration is approved.</p>
+
+<h2>2. Who can do what (roles)</h2>
+<table>
+  <tr><th>Role</th><th>Typical person</th><th>Can do</th></tr>
+  <tr><td>Super Admin</td><td>President / IT in-charge</td><td>Everything, including roles, handover and settings.</td></tr>
+  <tr><td>Admin</td><td>Secretary</td><td>Members, registrations, login requests, approvals, content, notifications, reports.</td></tr>
+  <tr><td>Finance</td><td>Treasurer</td><td>Verify payments, receipt register and export, finance reports.</td></tr>
+  <tr><td>Content Manager</td><td>Event / cultural committee</td><td>Post events and highlights (can be limited to one zone).</td></tr>
+  <tr><td>Ad Manager</td><td>Sponsorship in-charge</td><td>Advertisements, home banners, ad reports.</td></tr>
+</table>
+<p>The menu on the left shows only the pages your role allows. If something is missing, ask the Super Admin.</p>
+
+<h2>3. Dashboard and Approvals</h2>
+<p><b>Dashboard</b> shows the numbers at a glance: families, pending items, payments this month and upcoming events.</p>
+<p><b>Approvals</b> is the single inbox for everything waiting on a decision, in tabs: Registrations, Login requests, Businesses, Ads and Payments. Start your day here.</p>
+<ol>
+  <li>Open a tab, then <b>Review</b> an item to see its details.</li>
+  <li>Press <b>Approve</b>, or <b>Reject</b> with a short reason — the member sees the reason.</li>
+</ol>
+
+<h2>4. Members and families</h2>
+<div class="section">
+<h3>Finding a family</h3>
+<p>Admin → <b>Members &amp; families</b>. Search by name, membership number, mobile, zone, area or business. Use <b>Filters</b> to narrow by zone or member type.</p>
+<h3>Editing a member</h3>
+<ol>
+  <li>Open the family → press <b>Edit</b> on the person.</li>
+  <li>Change the details and save. Every change is recorded in the Activity log with old and new values.</li>
+</ol>
+</div>
+<div class="tip">Heads of family can also update their own family profile from the app; those changes also appear in the Activity log.</div>
+
+<h3>New family registrations</h3>
+<p>Admin → <b>Registrations</b>. Families that apply through the website or app appear here. Check the details against Sabha records, then approve. Approval creates the family, assigns a membership number and lets the head of family sign in.</p>
+
+<h3>Login requests</h3>
+<p>Admin → <b>Login requests</b>. When a head of family asks for a login for another family member (spouse, son, daughter), the request comes here. Confirm the person, then approve to let them sign in.</p>
+
+<h2>5. Payments, subscriptions and receipts</h2>
+<ol>
+  <li><b>Payments</b>: members pay subscription or donations and upload the payment screenshot. Check it against the bank statement, then <b>Verify</b>. Verification issues the receipt automatically.</li>
+  <li><b>Subscriptions</b>: see which families are paid, due or overdue for the year. Reminders go out automatically before the due date.</li>
+  <li><b>Receipt register</b>: every receipt with its number. Export to Excel or CSV for the accounts.</li>
+</ol>
+<div class="warn">Verify only after the money is seen in the bank account. A receipt, once issued, is sent to the member — if a mistake is made, contact Adhvyk support to correct it.</div>
+
+<h2>6. Content: events, highlights, announcements, banners</h2>
+<table>
+  <tr><th>Page</th><th>Use it for</th></tr>
+  <tr><td>Events</td><td>Upcoming programmes with date, venue, poster and optional registration. Shows on the public homepage and in the app.</td></tr>
+  <tr><td>Highlights</td><td>Photo albums of past events.</td></tr>
+  <tr><td>Announcements</td><td>Short notices for members (e.g. "Subscription for FY 2026-27 is open").</td></tr>
+  <tr><td>Home banners</td><td>The rotating banners at the top of the app home screen.</td></tr>
+</table>
+<p>To add any of these: open the page → <b>Add</b> (or <b>New</b>) → fill in English and, where shown, Hindi → <b>Save</b>. Use <b>Edit</b> or <b>Delete</b> from the row menu (⋯) to change or remove.</p>
+<div class="tip">Upload posters and photos as JPG or PNG. Landscape images look best on banners.</div>
+
+<h2>7. Notifications</h2>
+<ol>
+  <li>Admin → <b>Notifications</b> → <b>New notification</b>.</li>
+  <li>Write the title and message (Hindi optional), choose who receives it: all members, a zone, selected members, or one member.</li>
+  <li>Press <b>Send now</b>. Members see it in the app's bell icon, and as a phone notification once push notifications are enabled.</li>
+</ol>
+<p class="muted">Birthday and anniversary wishes and payment reminders are sent automatically.</p>
+
+<h2>8. Businesses and advertisements</h2>
+<p><b>Businesses</b>: members list their business in the directory; approve or reject listings here.</p>
+<p><b>Advertisements</b>: approve ads submitted by advertisers, set where they appear and for how long, and see views and clicks.</p>
+
+<h2>9. Trusts and contacts</h2>
+<p><b>Trusts</b>: details of the Sabha's trusts, with documents and application forms members can download.</p>
+<p><b>Contacts</b>: important numbers shown in the app (Sabha office, office-bearers, emergency numbers). Keep these current after every committee change.</p>
+
+<h2>10. Reports and Activity log</h2>
+<p><b>Reports</b>: monthly and long-term reports (families, payments, subscriptions, events, ads). Preview on screen, then export to Excel, CSV or PDF.</p>
+<p><b>Activity log</b>: every change by admins and members — who, what, when, with old and new values. Use it to answer "who changed this?".</p>
+
+<h2>11. Office-bearer accounts (Super Admin)</h2>
+<h3>Add an office-bearer</h3>
+<ol>
+  <li>Admin → <b>Roles &amp; handover</b> → <b>Staff</b> tab → <b>Add office-bearer</b>.</li>
+  <li>Enter full name, email and (optionally) mobile. Choose the role.</li>
+  <li>Press <b>Create account</b>. A password is generated and shown <b>once</b> — press <b>Copy</b> and share it privately (in person or a direct message), then press <b>I have saved it</b>.</li>
+</ol>
+<h3>Forgot password / someone leaves</h3>
+<ul>
+  <li><b>Reset password</b> on the person's row creates a new password and signs them out everywhere.</li>
+  <li><b>Disable</b> stops the account from signing in; <b>Enable</b> restores it.</li>
+  <li>To add or remove a role: <b>Add role</b> / the remove icon next to the role.</li>
+</ul>
+<h3>Committee handover (new committee elected)</h3>
+<ol>
+  <li><b>Roles &amp; handover</b> → <b>Committee handover</b>.</li>
+  <li>Choose the outgoing person and the incoming person, review the roles that will move.</li>
+  <li>Press <b>Hand over now</b>. The roles move and the previous holder is signed out.</li>
+</ol>
+<p><b>Roles &amp; permissions</b> tab: tick exactly what each role may do. The Super Admin always keeps access to roles and handover.</p>
+
+<h2>12. Settings (Super Admin)</h2>
+<ul>
+  <li><b>Look and feel</b>: switch between the three design styles and the logo.</li>
+  <li><b>Sabha details</b>: name, address, email, phone shown on the website, receipts and app.</li>
+  <li><b>Payments</b>: subscription amount, bank / UPI details shown to members.</li>
+  <li><b>Rules</b>: app-wide rules such as reminder timing.</li>
+</ul>
+
+<h2>13. Privacy rules to remember</h2>
+<ul>
+  <li>Member data is for Sabha use only. Do not export or forward lists outside the committee.</li>
+  <li>Members control what other members can see (mobile, address, date of birth). Admins see full details — handle them carefully.</li>
+  <li>Photos are visible only to signed-in members, never on the public website.</li>
+  <li>Data is backed up every night automatically.</li>
+</ul>
+
+<h2>14. Help</h2>
+<p>For problems or questions contact Adhvyk Tech Solution (your support contact). When reporting a problem, tell us the page, what you pressed and a screenshot if possible.</p>
+
+</body>
+</html>
