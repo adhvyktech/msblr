@@ -5,6 +5,40 @@ Use the Sabha's main Gmail (`mahsabblr@gmail.com`) as the owner for all three, s
 
 ---
 
+## 0. D-U-N-S number (start first: both stores need it)
+
+A D-U-N-S number is a free 9-digit ID issued by Dun & Bradstreet (D&B). Apple and Google use it to confirm the Sabha is a real organisation.
+- **Cost:** free. Don't pay any agent or website that offers to "get D-U-N-S fast for a fee".
+- **Time:** D&B says up to 5 working days; Google says it can take up to 30 days. Apple then needs up to 2 more working days to see the number.
+
+**Keep ready before you start**
+- The Sabha's **legal name**, exactly as on the Society/Trust registration certificate. Use the full registered name, not a short name like "MSBLR".
+- The **registered address**, exactly as on the certificate. A mailing address too, if it is different.
+- The registration certificate and PAN of the Sabha, as PDF or photo. D&B may ask for them.
+- One contact person (the President or Secretary) with their name, designation, mobile and email (`mahsabblr@gmail.com`).
+- Website `https://msblr.com`, the year the Sabha was established, and the approximate number of staff/volunteers.
+
+**Steps (Apple's free route, recommended)**
+1. Sign in at https://developer.apple.com/enroll/duns-lookup/ with the Sabha's Apple ID (create one first, see section 3, step 1).
+2. **Look up** the Sabha: enter the legal name, address and country **India**, then search.
+   - **If the Sabha is found:** check that the name and address are exactly right, then note the 9-digit number. Skip to step 6.
+   - **If it is not found:** click to **submit your information to D&B**. This is the free request.
+3. Fill the request form with the legal entity name, headquarters address, mailing address, and the contact person's work details. Submit it.
+4. **Answer D&B's call or email.** A D&B representative may phone or email the contact person to confirm the organisation type and size, and may ask for the registration certificate and PAN. Reply quickly, or the request stalls.
+5. D&B emails the D-U-N-S number when it is issued. Save that email.
+6. **Wait 2 working days**, then enrol with Apple (section 3) and Google Play (section 2) using this number.
+
+**Alternative route:** apply directly at https://www.dnb.com/duns/get-a-duns.html (Google links to this page). Choose the free option, country India, and fill the same details.
+
+**If it gets stuck**
+- No number after 2 weeks: write to D&B support at https://support.dnb.com/?CUST=APPLEDEV with the request reference.
+- Apple says **"Your organization is not listed as a legal entity"**: D&B has recorded the Sabha with the wrong status or hasn't verified it yet. Send D&B the registration certificate and ask them to record it as a registered society/non-profit.
+- Name or address mismatch: Apple, Google Play and the Google payments profile must show the **same** legal name and address as the D&B record. Fix it at D&B first, before you enrol.
+
+> India note: I couldn't open D&B India's own site (dnb.co.in) while preparing this, so the India-specific form may look slightly different. The details asked for are the same.
+
+---
+
 ## 1. Firebase (push notifications): free, about 15 minutes
 
 You can do this today. It doesn't need D-U-N-S.
@@ -37,7 +71,7 @@ You can do this today. It doesn't need D-U-N-S.
 
 ## 2. Google Play Console (Android): US$25 one-time
 
-**Before you start:** the Sabha's D-U-N-S number, issued free by Dun & Bradstreet India. Apply at https://www.dnb.co.in using the Sabha's legal name and address exactly as on its registration certificate. Approval usually takes 1–2 weeks.
+**Before you start:** the Sabha's D-U-N-S number (see section 0).
 
 1. Go to https://play.google.com/console/signup and sign in with the Sabha Gmail.
 2. Choose **An organisation** (not "Yourself"). This avoids the 20-tester / 14-day testing rule.
