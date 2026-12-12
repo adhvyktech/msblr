@@ -54,6 +54,20 @@ Screen samples of every screen, phone (390 px) and web (1280 px), member and adm
 - Code default and demo seed are now `d`.
 - **Production keeps whatever is stored in its `theme` setting row**. The original seed stored `c`. If that row is still there (not checked), the live site stays on C after a deploy until an admin picks D. If the row is missing, the site shows D.
 
+## Going live and rolling back
+Backups of the old UI (all at `fad43a0`, also on origin): tag `ui-v1-baseline`, branch `ui-v1-backup`.
+
+Tested locally on 2026-12-12: super admin sets theme C → whole app (login, member, admin) renders the old UI (Poppins, filled sidebar); set D → Nimantran again. No reload of the server needed.
+
+Deploy (only with approval; production = msblr.com):
+1. From this branch: `git archive --format=tar.gz -o /tmp/msblr.tgz HEAD`, scp it to the VPS, extract in `~/msblr`.
+2. `docker compose --env-file deploy/.env.production -f deploy/docker-compose.yml up -d --build`. No migration and no seed are needed; do **not** re-run the seed (it wipes data).
+3. Log in as super admin → Admin → Settings → Appearance → pick **D · Nimantran**. Until then the site keeps the theme stored in production (probably C).
+
+Rollback, fastest first:
+1. Admin → Settings → Appearance → **C · Warm Community (previous)**. Instant for everyone; no deploy.
+2. If the code itself must go: deploy tag `ui-v1-baseline` the same way (`git archive --format=tar.gz -o /tmp/msblr.tgz ui-v1-baseline`). Note: that build only knows themes a/b/c, so set the theme to C first.
+
 ## Not covered yet
 - Public visitor website (`features/site`, `landing.css`) still uses C's styling.
 - A few deep admin screens still use the shared components only. They pick up D's tokens, cards and buttons, but have no bespoke layout.

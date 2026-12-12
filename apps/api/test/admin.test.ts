@@ -309,6 +309,8 @@ describe('settings', () => {
     const up = await call('PUT', '/api/settings/upi', sa, { value: { id: 'msblr@okbank', payeeName: 'Maheshwari Sabha', qrFileId: null } });
     expect(up.statusCode).toBe(200);
     expect((await call('GET', '/api/public/config')).json().data.upi.id).toBe('msblr@okbank');
+    // restore the seeded UPI so later test files (payments) see the default deep link
+    await call('PUT', '/api/settings/upi', sa, { value: { id: 'msblr@upi', payeeName: 'Maheshwari Sabha Bengaluru', qrFileId: null } });
     const log = await prisma.auditLog.findFirst({ where: { action: 'setting.update', entityId: 'trustedDeviceDays' } });
     expect(log).toMatchObject({ before: 30, after: 45 });
   });
