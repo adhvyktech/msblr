@@ -4,6 +4,7 @@ import { ErrorState, Skeleton } from '@/components/ui';
 import { useIsDesktop } from '../useMedia';
 import { useHome } from '../api';
 import { DesktopC, MobileC, VariantA, VariantB } from '../components/variants';
+import { VariantD } from '../components/variantD';
 
 /** Member home. Direction C (default) is the bento / big-tile layout; A and B reuse the same data. */
 export default function Home() {
@@ -24,5 +25,6 @@ export default function Home() {
   const d = q.data;
   if (variant === 'a') return <VariantA d={d} />;
   if (variant === 'b') return <VariantB d={d} />;
+  if (variant === 'd') return <VariantD d={d} />;
   return desktop ? <DesktopC d={d} /> : <MobileC d={d} />;
 }

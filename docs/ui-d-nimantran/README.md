@@ -1,0 +1,38 @@
+# Direction D — "Nimantran" (invitation card)
+
+Branch `ui-d-nimantran`. This is a separate concept from the three directions in `docs/ui-redesign/` (ui-v2-redesign branch).
+
+## Where it comes from
+The real logo (`apps/web/public/brand/logo-orange.png`) is a saffron medallion with embossed gold rims and cream type, plus the line "Connect • Engage • Prosper". D keeps those colours and makes them the design language. It does not switch to another brand colour.
+
+The idea: the app should feel like a printed Marwari invitation card (*nimantran patrika*): ivory card stock, gold-foil hairlines, saffron used as ink.
+
+| Element | Treatment |
+|---|---|
+| Colours | Saffron `#BF440F` → `#E06A1F` (from the logo's rim and centre), foil gold gradient, antique-gold ink `#8C5E12`, ivory `#FBF7F0` |
+| Type | Marcellus for headings (engraved, like the rim lettering), with Tiro Devanagari Hindi as its Hindi fallback. Mukta for body text, 15–16px |
+| Surfaces | White cards with a gold-to-hairline gradient edge and a soft warm shadow. **No flat colour-filled cards or tiles.** |
+| Gradients | Saffron lacquer on buttons (with a foil highlight), a sunrise glow and the logo's concentric rims drawn faintly at the top of each screen, and foil rules |
+| Icons | Line icons inside a foil ring (quick links, nav, KPI cards) instead of solid chips |
+| People | Photos and initials sit in a foil rim. Initials are shown as coloured ink on ivory, not on a filled disc |
+| Status | Alerts and KPI chips are white cards with a coloured edge, not tinted blocks |
+| Missing photos | The logo inside faint rims, instead of a yellow block |
+
+## Previews (rendered from the local build, 390px phone, demo data)
+- `screens/1-home-mobile.jpg`: greeting with the date, notices, framed banner, ring quick links, a community-numbers ribbon, birthdays, events with date marks, and highlights
+- `screens/2-members-list-mobile.jpg`: directory entries styled like a printed Sabha register
+- `screens/3-family-profile-mobile.jpg`: medallion header, then a family strip to switch person, then details
+
+## How it's switched (the old UI is kept safe)
+- D is a fourth value of the existing `theme` setting (`a | b | c | d`). **Admin → Settings → Appearance → "C · Warm Community (previous)"** puts the old UI back for everyone at once, with no redeploy. The app reads the same setting.
+- `?theme=c` / `?theme=d` in the URL previews either look for the current tab session only.
+- All D styling is in `apps/web/src/app/theme-d.css`, scoped to `[data-theme='d']`. Components get `ui-*` hook classes that do nothing under A, B or C. Markup changes sit behind `useIsD()` branches: AuthLayout, MemberLayout, AdminLayout, Carousel, Home `VariantD`, Directory card, Profile.
+- The untouched baseline is still at tag `ui-v1-baseline` and branch `ui-v1-backup`.
+
+### Default
+- Code default and demo seed are now `d`.
+- **Production keeps whatever is stored in its `theme` setting row**. The original seed stored `c`. If that row is still there (not checked), the live site stays on C after a deploy until an admin picks D. If the row is missing, the site shows D.
+
+## Not covered yet
+- Public visitor website (`features/site`, `landing.css`) still uses C's styling.
+- A few deep admin screens still use the shared components only. They pick up D's tokens, cards and buttons, but have no bespoke layout.

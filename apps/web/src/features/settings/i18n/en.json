@@ -19,9 +19,10 @@
     "title": "Appearance",
     "desc": "Pick the look of the app. It applies immediately for everyone.",
     "failed": "Could not save the theme. The previous look was restored.",
+    "d": { "name": "D · Nimantran (new)", "desc": "Logo saffron and gold on ivory, like a printed invitation card" },
     "a": { "name": "A · Heritage", "desc": "Maroon and saffron, classic serif headings" },
     "b": { "name": "B · Modern Trust", "desc": "Royal blue and amber, clean and crisp" },
-    "c": { "name": "C · Warm Community", "desc": "Logo orange and green, soft and friendly" }
+    "c": { "name": "C · Warm Community (previous)", "desc": "Logo orange and green, soft and friendly" }
   },
   "sabha": {
     "title": "Sabha details",

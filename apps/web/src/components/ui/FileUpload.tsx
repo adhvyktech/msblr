@@ -84,7 +84,7 @@ export function FileUpload({ kind, visibility = 'PRIVATE', value, onChange, labe
 export function ImageWithFallback({ src, alt, className, fallbackClassName, ...rest }: ImgHTMLAttributes<HTMLImageElement> & { src?: string | null; alt: string; fallbackClassName?: string }) {
   const [failed, setFailed] = useState(false);
   if (!src || failed) {
-    return <div role="img" aria-label={alt} className={cn('grid place-items-center bg-accent-soft text-accent', className, fallbackClassName)}><ImageOff size={24} aria-hidden /></div>;
+    return <div role="img" aria-label={alt} className={cn('ui-img-fallback grid place-items-center bg-accent-soft text-accent', className, fallbackClassName)}><ImageOff size={24} aria-hidden /></div>;
   }
   return <img src={fileSrc(src)} alt={alt} className={className} loading="lazy" onError={() => setFailed(true)} {...rest} />;
 }

@@ -9,7 +9,7 @@ registerPublicSiteFileRules();
 const routes: FastifyPluginAsync = async (app) => {
   app.get('/config', async () => {
     const [theme, sabha, upi, subscription] = await Promise.all([
-      getSetting<string>('theme', 'c'),
+      getSetting<string>('theme', 'd'),
       getSetting<Record<string, unknown>>('sabha', {}),
       getSetting<{ id?: string; payeeName?: string; qrFileId?: number | null }>('upi', {}),
       getSetting<{ amount?: number }>('subscription', {}),

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import { fileSrc } from '@/lib/api';
+import { useIsD, useLogo } from '@/app/theme';
 
 export interface CarouselItem {
   id: string | number;
@@ -28,6 +29,9 @@ export function Carousel({ items, className, height = 220, autoPlay = true, labe
   const [paused, setPaused] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout>>();
   const n = items.length;
+  const isD = useIsD();
+  const logo = useLogo();
+  const plain = !items[i]?.src;
   const reduce = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   const go = useCallback((d: number) => setI((x) => (n ? (x + d + n) % n : 0)), [n]);
 
@@ -43,7 +47,7 @@ export function Carousel({ items, className, height = 220, autoPlay = true, labe
   if (!n) return null;
   return (
     <div
-      className={cn('relative overflow-hidden rounded-theme bg-primary text-white', className)} style={{ height }}
+      className={cn('ui-carousel relative overflow-hidden rounded-theme bg-primary text-white', plain && 'is-plain', className)} style={{ height }}
       role="region" aria-roledescription="carousel" aria-label={label}
       onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocus={() => setPaused(true)} onBlur={() => setPaused(false)}
     >
@@ -56,13 +60,23 @@ export function Carousel({ items, className, height = 220, autoPlay = true, labe
             ) : it.src ? (
               <img src={fileSrc(it.src)} alt="" className="absolute inset-0 h-full w-full object-cover" loading={idx === 0 ? 'eager' : 'lazy'} />
             ) : (
-              <div className="absolute inset-0 bg-gradient-to-br from-primary via-primary-2 to-accent" />
+              isD ? (
+                <div className="absolute inset-0" aria-hidden>
+                  <div className="absolute inset-0 bg-[radial-gradient(520px_260px_at_88%_40%,rgb(224_106_31/0.16),transparent_70%)]" />
+                  <span className="d-medallion absolute right-[8%] top-1/2 h-[84px] w-[84px] -translate-y-1/2 rounded-[24%] sm:h-[124px] sm:w-[124px]">
+                    <span className="d-ring" /><span className="d-ring" />
+                    <img src={logo} alt="" className="relative h-full w-full rounded-[22%] object-cover" />
+                  </span>
+                </div>
+              ) : (
+                <div className="absolute inset-0 bg-gradient-to-br from-primary via-primary-2 to-accent" />
+              )
             )}
-            <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent" />
+            <div data-scrim className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent" />
             {it.ad ? <span className="absolute right-2 top-2 z-10 rounded bg-black/55 px-1.5 py-0.5 text-[10px] font-semibold tracking-wider">AD</span> : null}
             {it.content ?? (
-              <div className={cn("absolute inset-x-5 bottom-5 pr-16 transition-opacity", active ? "opacity-100 duration-300 delay-300" : "opacity-0 duration-150")}>
-                {it.kicker ? <div className="text-[11px] font-bold uppercase tracking-[0.12em] opacity-90">{it.kicker}</div> : null}
+              <div className={cn("absolute inset-x-5 bottom-5 pr-16 transition-opacity", isD && !it.src && 'bottom-auto top-1/2 -translate-y-1/2 pr-[38%] sm:left-16 sm:pr-[34%]', active ? "opacity-100 duration-300 delay-300" : "opacity-0 duration-150")}>
+                {it.kicker ? <div className={cn('text-[11px] font-bold uppercase tracking-[0.12em] opacity-90', isD && !it.src && 'mb-1 text-accent opacity-100')}>{it.kicker}</div> : null}
                 {it.title ? <div className="font-head text-xl leading-tight sm:text-2xl" style={{ fontWeight: 'var(--hw)' }}>{it.title}</div> : null}
                 {it.subtitle ? <div className="mt-0.5 text-sm opacity-90">{it.subtitle}</div> : null}
               </div>
@@ -78,12 +92,12 @@ export function Carousel({ items, className, height = 220, autoPlay = true, labe
       })}
       {n > 1 ? (
         <>
-          <button type="button" aria-label="Previous slide" onClick={() => go(-1)} className="absolute left-2 top-1/2 hidden h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-black/35 text-white hover:bg-black/55 sm:grid"><ChevronLeft size={20} aria-hidden /></button>
-          <button type="button" aria-label="Next slide" onClick={() => go(1)} className="absolute right-2 top-1/2 hidden h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-black/35 text-white hover:bg-black/55 sm:grid"><ChevronRight size={20} aria-hidden /></button>
+          <button type="button" aria-label="Previous slide" onClick={() => go(-1)} className="ui-carousel-nav absolute left-2 top-1/2 hidden h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-black/35 text-white hover:bg-black/55 sm:grid"><ChevronLeft size={20} aria-hidden /></button>
+          <button type="button" aria-label="Next slide" onClick={() => go(1)} className="ui-carousel-nav absolute right-2 top-1/2 hidden h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-black/35 text-white hover:bg-black/55 sm:grid"><ChevronRight size={20} aria-hidden /></button>
           <div className="absolute bottom-3.5 right-4 flex gap-1.5">
             {items.map((it, idx) => (
               <button key={it.id} type="button" aria-label={`Go to slide ${idx + 1}`} aria-current={idx === i} onClick={() => setI(idx)} className="grid h-6 place-items-center">
-                <span className={cn('block h-[7px] rounded-full bg-white transition-all', idx === i ? 'w-5' : 'w-[7px] opacity-55')} />
+                <span data-dot className={cn('block h-[7px] rounded-full bg-white transition-all', idx === i ? 'w-5' : 'w-[7px] opacity-55')} />
               </button>
             ))}
           </div>

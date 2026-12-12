@@ -1,0 +1,239 @@
+/*
+ * Direction D "Nimantran" — 2026-12 redesign, built from the logo (saffron medallion, gold foil rims, cream type).
+ * Idea: the app reads like a printed Marwari invitation card. Ivory card-stock surfaces, gold-foil hairlines,
+ * saffron used as ink (type, icons, rules, buttons) — never as big filled panels.
+ *
+ * EVERYTHING here is scoped to [data-theme='d']. Switching the `theme` setting (Admin → Settings → Appearance)
+ * to C restores the previous UI instantly; deleting this file + the d branches restores the code.
+ * The `ui-*` hook classes used below are no-ops in A/B/C.
+ */
+
+[data-theme='d'] {
+  --primary: #bf440f;          /* logo saffron (rim), 4.9:1 on white */
+  --primary-2: #e06a1f;        /* logo saffron (centre glow) */
+  --accent: #8c5e12;           /* antique gold ink, 5.6:1 on white */
+  --accent-soft: #fbf2e0;
+  --gold: #d4a246;             /* foil */
+  --bg: #fbf7f0;               /* ivory card stock */
+  --surface: #ffffff;
+  --text: #2b1e14;
+  --muted: #6b5a4a;
+  --line: #eee3d2;
+  --head: 'Marcellus', 'Tiro Devanagari Hindi', Georgia, serif;
+  --body: 'Mukta', 'Noto Sans Devanagari', 'Segoe UI', 'Nirmala UI', sans-serif;
+  --r: 18px;
+  --hw: 400;
+  --on-primary: #ffffff;
+  --chrome: #fbf7f0;           /* browser / status-bar colour */
+
+  --foil: linear-gradient(115deg, #b8862f 0%, #f3d98b 32%, #c9973b 55%, #f0cf7a 80%, #b8862f 100%);
+  --saffron: linear-gradient(180deg, #e46f26 0%, #c4470f 100%);
+  --hair: color-mix(in srgb, var(--gold) 42%, var(--line));
+  --hair-strong: color-mix(in srgb, var(--gold) 70%, transparent);
+  --lift: 0 1px 2px rgb(110 60 20 / 0.05), 0 14px 34px -22px rgb(150 70 20 / 0.35);
+  --lift-hover: 0 2px 4px rgb(110 60 20 / 0.06), 0 22px 44px -22px rgb(170 80 20 / 0.45);
+}
+
+/* ---------- Canvas: sunrise glow + the logo's concentric rims, faintly, in the top corner ---------- */
+[data-theme='d'] .d-canvas {
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(circle at calc(100% + 40px) -40px,
+      transparent 0 150px, rgb(212 162 70 / 0.22) 150px 151px,
+      transparent 151px 172px, rgb(212 162 70 / 0.16) 172px 173px,
+      transparent 173px 236px, rgb(212 162 70 / 0.12) 236px 237px,
+      transparent 237px 241px, rgb(212 162 70 / 0.10) 241px 242px, transparent 243px),
+    radial-gradient(900px 360px at 50% -160px, rgb(224 106 31 / 0.12), transparent 70%);
+  background-repeat: no-repeat;
+}
+[data-theme='d'] body { background: var(--bg); }
+[data-theme='d'] h1, [data-theme='d'] h2, [data-theme='d'] h3 { letter-spacing: 0.005em; }
+[data-theme='d'] ::selection { background: rgb(240 207 122 / 0.55); }
+
+/* ---------- Gold foil helpers ---------- */
+[data-theme='d'] .d-foil-text {
+  background: linear-gradient(180deg, #d9661e, #a8390a);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+[data-theme='d'] .d-rule { height: 1px; background: linear-gradient(90deg, var(--hair-strong), transparent); }
+[data-theme='d'] .d-rule-c { height: 1px; background: linear-gradient(90deg, transparent, var(--hair-strong) 20%, var(--hair-strong) 80%, transparent); }
+/* ◆ ornament used beside headings: a tiny foil diamond */
+[data-theme='d'] .d-diamond { display: inline-block; width: 7px; height: 7px; transform: rotate(45deg); background: var(--foil); flex: none; }
+/* Double hairline frame drawn inside an element (invitation-card border). Needs position: relative. */
+[data-theme='d'] .d-frame::after {
+  content: ''; position: absolute; inset: 7px; border-radius: calc(var(--r) - 6px); pointer-events: none; z-index: 6;
+  border: 1px solid rgb(243 217 139 / 0.75); box-shadow: inset 0 0 0 3px transparent, inset 0 0 0 4px rgb(243 217 139 / 0.35);
+}
+
+/* ---------- Cards: white card stock, gold hairline edge, warm lift. No filled colour panels. ---------- */
+[data-theme='d'] .ui-card,
+[data-theme='d'] .ui-card--soft {
+  border-color: transparent;
+  background:
+    linear-gradient(var(--surface), var(--surface)) padding-box,
+    linear-gradient(150deg, var(--hair-strong), var(--line) 28%, var(--line) 72%, color-mix(in srgb, var(--gold) 45%, transparent)) border-box;
+  box-shadow: var(--lift);
+}
+[data-theme='d'] .ui-card--soft {
+  background:
+    linear-gradient(#fffaf2, #fffaf2) padding-box,
+    linear-gradient(150deg, var(--hair-strong), var(--line) 28%, var(--line) 72%, color-mix(in srgb, var(--gold) 45%, transparent)) border-box;
+}
+/* tone primary / accent: same card stock, foil edge and a saffron glow in the corner instead of a solid fill */
+[data-theme='d'] .ui-card--fill {
+  color: var(--text);
+  border-color: transparent;
+  background:
+    radial-gradient(420px 180px at 100% 0%, rgb(224 106 31 / 0.10), transparent 70%) padding-box,
+    linear-gradient(var(--surface), var(--surface)) padding-box,
+    var(--foil) border-box;
+  box-shadow: var(--lift);
+}
+[data-theme='d'] .ui-card--fill .text-on-primary { color: var(--primary); }
+[data-theme='d'] a:hover > .ui-card, [data-theme='d'] a.ui-card:hover { box-shadow: var(--lift-hover); }
+
+/* ---------- Buttons: saffron lacquer with a foil edge (the logo's embossed rim) ---------- */
+[data-theme='d'] .ui-btn { border-radius: 999px; letter-spacing: 0.01em; }
+[data-theme='d'] .ui-btn--primary,
+[data-theme='d'] .bg-primary.text-on-primary:not(.d-keep) {
+  background: var(--saffron);
+  border-color: #b4410f;
+  color: #fff;
+  box-shadow: inset 0 1px 0 rgb(255 214 160 / 0.55), 0 8px 18px -10px rgb(191 68 15 / 0.8);
+}
+[data-theme='d'] .ui-btn--primary:hover:not(:disabled),
+[data-theme='d'] .bg-primary.text-on-primary:not(.d-keep):hover { background: linear-gradient(180deg, #ec7a30, #cc4d12); }
+[data-theme='d'] .ui-btn--outline { border-color: var(--hair-strong); color: var(--primary); background: var(--surface); }
+[data-theme='d'] .ui-btn--outline:hover:not(:disabled) { border-color: var(--primary); background: #fff6ec; }
+[data-theme='d'] .ui-btn--accent { background: var(--surface); color: var(--accent); border-color: var(--hair-strong); }
+[data-theme='d'] .ui-btn--accent:hover:not(:disabled) { background: #fff8e8; }
+[data-theme='d'] .ui-iconbtn--solid { background: var(--saffron); box-shadow: inset 0 1px 0 rgb(255 214 160 / 0.55); }
+[data-theme='d'] .ui-iconbtn--outline { border-color: var(--hair); }
+[data-theme='d'] .ui-count { background: var(--saffron); box-shadow: 0 0 0 2px var(--bg); }
+
+/* ---------- Inputs ---------- */
+[data-theme='d'] .ui-field.border-line { border-color: var(--hair); background: var(--surface); }
+[data-theme='d'] .ui-field:focus-within, [data-theme='d'] .ui-field:focus { border-color: var(--primary); box-shadow: 0 0 0 4px rgb(224 106 31 / 0.14); }
+
+/* ---------- Tabs: foil underline, outlined counts ---------- */
+[data-theme='d'] .ui-tabs { border-bottom-color: var(--hair); }
+[data-theme='d'] .ui-tab[aria-selected='true'] { border-bottom-color: transparent; position: relative; }
+[data-theme='d'] .ui-tab[aria-selected='true']::after {
+  content: ''; position: absolute; left: 12px; right: 12px; bottom: -1px; height: 3px; border-radius: 3px 3px 0 0; background: var(--saffron);
+}
+[data-theme='d'] .ui-tab-count { background: transparent !important; color: inherit !important; box-shadow: inset 0 0 0 1px currentColor; }
+
+/* ---------- Badges: tint + hairline of their own colour ---------- */
+[data-theme='d'] .ui-badge { box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 22%, transparent); }
+
+/* ---------- Page header: engraved title with a foil rule ---------- */
+[data-theme='d'] .ui-page-title { font-size: clamp(1.6rem, 1.2rem + 1.6vw, 2.2rem); line-height: 1.15; }
+[data-theme='d'] .ui-page-title::after {
+  content: ''; display: block; margin-top: 10px; width: 72px; height: 2px; border-radius: 2px; background: var(--foil);
+}
+[data-theme='d'] .ui-section-title { display: flex; align-items: center; gap: 10px; }
+[data-theme='d'] .ui-section-title::before { content: ''; width: 7px; height: 7px; transform: rotate(45deg); background: var(--foil); flex: none; }
+
+/* ---------- Empty state & skeleton ---------- */
+[data-theme='d'] .ui-empty { border-color: var(--hair); background: #fffaf2; }
+
+/* ---------- Carousel: invitation-card frame; default (no image) slide is ivory with the medallion ---------- */
+[data-theme='d'] .ui-carousel { background: #2b1e14; box-shadow: var(--lift); }
+[data-theme='d'] .ui-carousel::after {
+  content: ''; position: absolute; inset: 8px; border-radius: calc(var(--r) - 7px); pointer-events: none; z-index: 6;
+  border: 1px solid rgb(243 217 139 / 0.7);
+}
+[data-theme='d'] .ui-carousel.is-plain { background: #fffaf2; color: var(--text); }
+[data-theme='d'] .ui-carousel.is-plain::after { border-color: var(--hair-strong); }
+[data-theme='d'] .ui-carousel.is-plain [data-scrim] { display: none; }
+[data-theme='d'] .ui-carousel.is-plain [data-dot] { background: var(--primary); }
+
+/* ---------- Medallion: the logo inside concentric foil rims (auth, splash, empty brand spots) ---------- */
+[data-theme='d'] .d-medallion { display: grid; place-items: center; }
+[data-theme='d'] .d-medallion::before {
+  content: ''; position: absolute; inset: -14px; border-radius: inherit;
+  background: radial-gradient(circle, rgb(224 106 31 / 0.22), transparent 68%);
+}
+[data-theme='d'] .d-medallion > .d-ring {
+  position: absolute; inset: -6px; border-radius: inherit; padding: 1.5px; background: var(--foil);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+}
+[data-theme='d'] .d-medallion > .d-ring + .d-ring { inset: -13px; padding: 1px; opacity: 0.6; }
+
+/* ---------- Ring icon: an icon inside a foil circle (quick links, stat cards, nav) ---------- */
+[data-theme='d'] .d-ringicon {
+  display: grid; place-items: center; border-radius: 9999px; color: var(--primary);
+  background: radial-gradient(circle at 50% 30%, #fffdf8, #fff4e4);
+}
+[data-theme='d'] .d-ringicon::before {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; background: var(--foil);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+}
+[data-theme='d'] .d-ringicon::after {
+  content: ''; position: absolute; inset: 5px; border-radius: inherit; border: 1px dashed rgb(212 162 70 / 0.45);
+}
+[data-theme='d'] a:hover .d-ringicon, [data-theme='d'] a:focus-visible .d-ringicon { color: var(--primary-2); transform: translateY(-1px); }
+[data-theme='d'] .d-ringicon { transition: transform 0.2s ease, color 0.2s ease; }
+
+/* ---------- Avatars get a foil rim ---------- */
+[data-theme='d'] .d-avatar-rim { padding: 2px; border-radius: 9999px; background: var(--foil); display: inline-flex; }
+[data-theme='d'] .d-avatar-rim > * { box-shadow: 0 0 0 2px var(--surface); }
+
+/* ---------- Gentle entrance ---------- */
+@keyframes d-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+[data-theme='d'] .d-rise { animation: d-rise 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+[data-theme='d'] .d-rise-2 { animation-delay: 0.06s; }
+[data-theme='d'] .d-rise-3 { animation-delay: 0.12s; }
+[data-theme='d'] .d-rise-4 { animation-delay: 0.18s; }
+
+/* ---------- Shell chrome ---------- */
+[data-theme='d'] .d-header { border-bottom-color: var(--hair); background: rgb(251 247 240 / 0.86); }
+[data-theme='d'] .d-side { border-right-color: var(--hair); }
+[data-theme='d'] .d-tabbar { border-top-color: var(--hair); background: rgb(255 255 255 / 0.94); backdrop-filter: blur(10px); box-shadow: 0 -10px 30px -24px rgb(150 70 20 / 0.5); }
+[data-theme='d'] .d-tab-mark { background: var(--saffron); box-shadow: 0 2px 8px rgb(224 106 31 / 0.5); }
+[data-theme='d'] .d-admin-link.is-active { background: linear-gradient(90deg, rgb(224 106 31 / 0.11), rgb(224 106 31 / 0) 85%); }
+[data-theme='d'] .d-admin-link.is-active::before {
+  content: ''; position: absolute; left: -12px; top: 8px; bottom: 8px; width: 3px; border-radius: 0 3px 3px 0; background: var(--saffron);
+}
+
+/* ---------- Family profile ---------- */
+[data-theme='d'] .d-cover {
+  background:
+    radial-gradient(circle at 50% 84px,
+      transparent 0 72px, rgb(212 162 70 / 0.30) 72px 73px,
+      transparent 73px 92px, rgb(212 162 70 / 0.20) 92px 93px,
+      transparent 93px 150px, rgb(212 162 70 / 0.12) 150px 151px, transparent 152px) padding-box,
+    radial-gradient(560px 220px at 50% 0%, rgb(224 106 31 / 0.16), transparent 72%) padding-box,
+    linear-gradient(#fffdf9, #fffdf9) padding-box,
+    var(--foil) border-box;
+}
+[data-theme='d'] .d-row { border-bottom-color: var(--line); }
+[data-theme='d'] .d-row-label { text-transform: uppercase; letter-spacing: 0.1em; font-size: 11px; font-weight: 600; }
+[data-theme='d'] .ui-btn--success { background: var(--surface); color: #15803d; border-color: rgb(21 128 61 / 0.45); }
+[data-theme='d'] .ui-btn--success:hover { background: #f0fbf3; }
+
+/* ---------- Missing photo: the logo on ivory inside faint rims, instead of a coloured block ---------- */
+[data-theme='d'] .ui-img-fallback {
+  background:
+    url('/brand/logo-orange-192.png') center / 52px 52px no-repeat,
+    radial-gradient(circle at center, transparent 0 40px, rgb(212 162 70 / 0.35) 40px 41px, transparent 41px 52px, rgb(212 162 70 / 0.22) 52px 53px, transparent 53px 90px, rgb(212 162 70 / 0.14) 90px 91px, transparent 92px),
+    radial-gradient(circle at center, #fff7ea, #fbf2e3 70%);
+}
+[data-theme='d'] .ui-img-fallback > svg { display: none; }
+
+/* ---------- Initials avatars: identity colour as ink on ivory, not a filled disc ---------- */
+[data-theme='d'] .ui-avatar[data-initials] {
+  background: radial-gradient(circle at 50% 35%, #fffdf8, #fbeedb) !important;
+  color: var(--av); font-family: var(--head); font-weight: 400; letter-spacing: 0.02em;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--av) 28%, transparent);
+}
+[data-theme='d'] .ui-carousel-nav { z-index: 7; }
+[data-theme='d'] .ui-carousel.is-plain .ui-carousel-nav { background: rgb(255 255 255 / 0.9); color: var(--primary); box-shadow: inset 0 0 0 1px var(--hair); }
+
+/* ---------- Status panels (alerts, KPI chips): white card with a coloured edge, not a tinted block ---------- */
+[data-theme='d'] :is(.rounded-theme, .rounded-theme-sm, .rounded-xl, .rounded-2xl):is(.bg-success-soft, .bg-warning-soft, .bg-danger-soft, .bg-info-soft) {
+  background: var(--surface);
+  border-color: color-mix(in srgb, currentColor 22%, var(--line));
+  box-shadow: inset 4px 0 0 color-mix(in srgb, currentColor 75%, transparent), var(--lift);
+}
+[data-theme='d'] :is(.rounded-theme, .rounded-theme-sm):is(.bg-warning-soft) { color: inherit; box-shadow: inset 4px 0 0 var(--warning), var(--lift); }

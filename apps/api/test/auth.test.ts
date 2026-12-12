@@ -276,7 +276,7 @@ describe('public + health', () => {
   it('health, config and stats need no auth', async () => {
     expect((await app.inject({ method: 'GET', url: '/api/health' })).json().data.ok).toBe(true);
     const cfg = (await app.inject({ method: 'GET', url: '/api/public/config' })).json().data;
-    expect(cfg.theme).toBe('c');
+    expect(cfg.theme).toBe('d');
     expect(cfg.upi.id).toBe('msblr@upi');
     expect(cfg.sabha.name).toContain('Maheshwari');
     const st = (await app.inject({ method: 'GET', url: '/api/public/stats' })).json().data;

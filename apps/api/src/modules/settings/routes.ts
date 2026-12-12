@@ -13,7 +13,7 @@ const bilingual = z.object({ en: text(500).min(1, 'Message is required'), hi: te
 
 /** Zod schema and default value for each Setting key. */
 export const SETTINGS: Record<string, { schema: ZodTypeAny; def: unknown }> = {
-  theme: { schema: z.enum(['a', 'b', 'c']), def: 'c' },
+  theme: { schema: z.enum(['a', 'b', 'c', 'd']), def: 'd' },
   upi: {
     schema: z.object({
       id: text(80).regex(/^[\w.\-]{2,}@[A-Za-z][\w.\-]*$/, 'Enter a valid UPI ID like name@bank'),

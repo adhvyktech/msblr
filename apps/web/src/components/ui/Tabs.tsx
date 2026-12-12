@@ -27,17 +27,17 @@ export function Tabs({ items, value, onChange, className, label }: {
   };
   return (
     <div className={cn('relative', className)}>
-    <div ref={ref} onScroll={measure} role="tablist" aria-label={label} onKeyDown={onKey} className="scrollbar-none flex snap-x gap-1 overflow-x-auto overscroll-x-contain border-b border-line">
+    <div ref={ref} onScroll={measure} role="tablist" aria-label={label} onKeyDown={onKey} className="ui-tabs scrollbar-none flex snap-x gap-1 overflow-x-auto overscroll-x-contain border-b border-line">
       {items.map((i) => {
         const on = i.id === value;
         return (
           <button
             key={i.id} role="tab" type="button" id={`${uid}-${i.id}`} aria-selected={on} tabIndex={on ? 0 : -1} disabled={i.disabled} onClick={() => onChange(i.id)}
-            className={cn('-mb-px flex min-h-[44px] shrink-0 snap-start items-center gap-2 whitespace-nowrap border-b-[3px] px-4 text-base font-semibold transition-colors disabled:opacity-40',
+            className={cn('ui-tab -mb-px flex min-h-[44px] shrink-0 snap-start items-center gap-2 whitespace-nowrap border-b-[3px] px-4 text-base font-semibold transition-colors disabled:opacity-40',
               on ? 'border-primary text-primary' : 'border-transparent text-muted hover:text-ink')}
           >
             {i.label}
-            {i.count !== undefined ? <span className={cn('rounded-full px-2 text-xs', on ? 'bg-primary text-on-primary' : 'bg-ink/10')}>{i.count}</span> : null}
+            {i.count !== undefined ? <span className={cn('ui-tab-count rounded-full px-2 text-xs', on ? 'bg-primary text-on-primary' : 'bg-ink/10')}>{i.count}</span> : null}
           </button>
         );
       })}

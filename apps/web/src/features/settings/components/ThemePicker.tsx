@@ -4,7 +4,7 @@ import { useT } from '@/lib/useT';
 import { useToast } from '@/components/ui';
 import { useSaveSetting, type SettingsData } from '../api';
 
-const THEMES: SettingsData['theme'][] = ['a', 'b', 'c'];
+const THEMES: SettingsData['theme'][] = ['d', 'c', 'a', 'b'];
 
 /** Mini preview rendered inside a wrapper with data-theme so every token resolves to that direction. */
 function Mini({ v }: { v: SettingsData['theme'] }) {
@@ -47,7 +47,7 @@ export function ThemePicker({ value }: { value: SettingsData['theme'] }) {
     });
   };
   return (
-    <div role="radiogroup" aria-label={t('appearance.title')} className="grid gap-3 sm:grid-cols-3">
+    <div role="radiogroup" aria-label={t('appearance.title')} className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
       {THEMES.map((v) => {
         const on = v === value;
         return (

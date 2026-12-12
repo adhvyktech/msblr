@@ -17,7 +17,7 @@ const tones: Record<BadgeTone, string> = {
 
 export function Badge({ tone = 'neutral', children, className, icon }: { tone?: BadgeTone; children: ReactNode; className?: string; icon?: ReactNode }) {
   return (
-    <span className={cn('inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold', tones[tone], className)}>
+    <span className={cn('ui-badge inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold', tones[tone], className)}>
       {icon}{children}
     </span>
   );
@@ -45,8 +45,9 @@ export function Avatar({ name, src, size = 40, className }: { name?: string | nu
   const n = name ?? '?';
   return (
     <span
-      className={cn('inline-flex shrink-0 select-none items-center justify-center overflow-hidden rounded-full font-bold text-white', className)}
-      style={{ width: size, height: size, fontSize: Math.max(11, size * 0.38), background: src ? undefined : colourOf(n) }}
+      className={cn('ui-avatar inline-flex shrink-0 select-none items-center justify-center overflow-hidden rounded-full font-bold text-white', className)}
+      data-initials={src ? undefined : ''}
+      style={{ width: size, height: size, fontSize: Math.max(11, size * 0.38), background: src ? undefined : colourOf(n), ['--av' as string]: colourOf(n) }}
       role="img" aria-label={n}
     >
       {src ? <img src={fileSrc(src)} alt="" className="h-full w-full object-cover" loading="lazy" /> : initials(n)}

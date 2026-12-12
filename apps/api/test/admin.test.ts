@@ -282,6 +282,7 @@ describe('settings', () => {
   it('validates each key', async () => {
     const bad: [string, unknown][] = [
       ['theme', 'z'],
+      ['theme', 'e'],
       ['trustedDeviceDays', 0],
       ['trustedDeviceDays', 400],
       ['trustedDeviceDays', 'ten'],
@@ -298,10 +299,11 @@ describe('settings', () => {
   });
 
   it('saves values, audits old/new and the theme is served by /api/public/config immediately', async () => {
-    expect((await call('GET', '/api/public/config')).json().data.theme).toBe('c');
+    expect((await call('GET', '/api/public/config')).json().data.theme).toBe('d');
     expect((await call('PUT', '/api/settings/theme', sa, { value: 'b' })).statusCode).toBe(200);
     expect((await call('GET', '/api/public/config')).json().data.theme).toBe('b');
     expect((await call('PUT', '/api/settings/theme', sa, { value: 'c' })).statusCode).toBe(200);
+    expect((await call('PUT', '/api/settings/theme', sa, { value: 'd' })).statusCode).toBe(200);
     expect((await call('PUT', '/api/settings/trustedDeviceDays', sa, { value: 45 })).statusCode).toBe(200);
     expect((await call('GET', '/api/settings', sa)).json().data.trustedDeviceDays).toBe(45);
     const up = await call('PUT', '/api/settings/upi', sa, { value: { id: 'msblr@okbank', payeeName: 'Maheshwari Sabha', qrFileId: null } });

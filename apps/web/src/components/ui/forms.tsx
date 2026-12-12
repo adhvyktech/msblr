@@ -26,7 +26,7 @@ export function Field({ id, label, required, hint, error, children, className }:
 }
 
 const control =
-  'block w-full min-h-[48px] rounded-theme-sm border-[1.5px] bg-surface px-3.5 py-2.5 text-base text-ink placeholder:text-muted/70 transition-colors ' +
+  'ui-field block w-full min-h-[48px] rounded-theme-sm border-[1.5px] bg-surface px-3.5 py-2.5 text-base text-ink placeholder:text-muted/70 transition-colors ' +
   'focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/25 disabled:cursor-not-allowed disabled:bg-ink/5 disabled:opacity-70';
 const border = (error?: string) => (error ? 'border-danger' : 'border-line');
 
@@ -101,7 +101,7 @@ export const PhoneInput = forwardRef<HTMLInputElement, Omit<InputHTMLAttributes<
   };
   return (
     <Field id={fid} label={label} hint={hint} error={error} required={required} className={wrapperClassName}>
-      <div className={cn('flex min-h-[48px] items-stretch overflow-hidden rounded-theme-sm border-[1.5px] bg-surface focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/25', border(error))}>
+      <div className={cn('ui-field flex min-h-[48px] items-stretch overflow-hidden rounded-theme-sm border-[1.5px] bg-surface focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/25', border(error))}>
         <span className="flex items-center border-r border-line bg-ink/5 px-3.5 font-semibold text-ink/80" aria-hidden>+91</span>
         <input
           ref={ref} id={fid} type="tel" inputMode="numeric" autoComplete="tel-national" maxLength={13} required={required}

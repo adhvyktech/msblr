@@ -29,7 +29,7 @@ export function EmptyState({ icon: Icon = Inbox, title, description, action, cla
 }) {
   const { t } = useTranslation('common');
   return (
-    <div className={cn('flex flex-col items-center justify-center rounded-theme border border-dashed border-line bg-surface px-6 py-12 text-center', className)}>
+    <div className={cn('ui-empty flex flex-col items-center justify-center rounded-theme border border-dashed border-line bg-surface px-6 py-12 text-center', className)}>
       <div className="mb-4 grid h-14 w-14 place-items-center rounded-full bg-accent-soft text-accent"><Icon size={26} aria-hidden /></div>
       <h3 className="text-lg">{title ?? t('states.emptyTitle')}</h3>
       <p className="mt-1 max-w-sm text-muted">{description ?? t('states.emptyBody')}</p>

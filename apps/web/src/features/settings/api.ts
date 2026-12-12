@@ -5,7 +5,7 @@ import { useT } from '@/lib/useT';
 
 export interface Bilingual { en: string; hi: string }
 export interface SettingsData {
-  theme: 'a' | 'b' | 'c';
+  theme: 'a' | 'b' | 'c' | 'd';
   upi: { id: string; payeeName: string; qrFileId: number | null };
   subscription: { amount: number; yearMode: 'FY' };
   trustedDeviceDays: number;

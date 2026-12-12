@@ -53,3 +53,9 @@
 - Production: `FCM_SERVICE_ACCOUNT` added to `deploy/.env.production` (backup `.env.production.bak-*` on server), API recreated; Google auth verified OK.
 - Android: `google-services.json` copied into `apps/web/android/app/` (gitignored); APK `MSBLR-app-v1.0.1-push-debug.apk` built. Not yet installed/tested on a device (0 device tokens so far).
 - Todo: Codemagic env group `firebase` → `GOOGLE_SERVICES_JSON` (base64) for release builds; iOS plist + APNs key after Apple account.
+
+## 2026-12-12 — UI redesign, Direction D "Nimantran" (branch `ui-d-nimantran`)
+- Own concept, separate from the Antigravity directions in `docs/ui-redesign/`, which are left untouched. It is built from the logo's saffron, gold foil and cream: ivory card stock, foil hairlines, saffron gradients on buttons, and no flat colour-filled cards. Notes and previews (Home, Members list, Family profile) are in `docs/ui-d-nimantran/`.
+- Switchable: theme `d` added to the `theme` setting. Admin → Settings → Appearance → C restores the old UI instantly, and `?theme=c|d` previews per session. Baseline is still at tag `ui-v1-baseline` / branch `ui-v1-backup`.
+- Checks: `npm run typecheck` clean; API `admin.test.ts` + `auth.test.ts` 52/52; web vitest 4/4. Not run: full API suite, `npm run build`, device/APK.
+- Not done: public website (landing) restyle; production deploy (needs approval).

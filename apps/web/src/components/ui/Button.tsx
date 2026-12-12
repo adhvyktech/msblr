@@ -40,7 +40,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       disabled={disabled || loading}
       aria-busy={loading || undefined}
       className={cn(
-        'inline-flex select-none items-center justify-center rounded-theme-sm border-[1.5px] font-semibold transition-colors',
+        'ui-btn inline-flex select-none items-center justify-center rounded-theme-sm border-[1.5px] font-semibold transition-[color,background-color,border-color,box-shadow]', `ui-btn--${variant}`,
         'disabled:cursor-not-allowed disabled:opacity-50',
         variants[variant], sizes[size], fullWidth && 'w-full', className,
       )}
@@ -73,7 +73,7 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(functio
       aria-label={label}
       title={label}
       className={cn(
-        'relative inline-flex shrink-0 items-center justify-center rounded-full transition-colors disabled:opacity-50',
+        'relative inline-flex shrink-0 items-center justify-center rounded-full transition-colors disabled:opacity-50', `ui-iconbtn--${variant}`,
         dim,
         variant === 'ghost' && 'text-ink hover:bg-ink/5',
         variant === 'outline' && 'border border-line bg-surface text-ink hover:bg-ink/5',
@@ -84,7 +84,7 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(functio
     >
       <Icon size={size === 'sm' ? 18 : 22} aria-hidden />
       {badge ? (
-        <span className="absolute -right-0.5 -top-0.5 grid min-h-[18px] min-w-[18px] place-items-center rounded-full bg-accent px-1 text-[11px] font-bold leading-none text-on-primary">
+        <span className="ui-count absolute -right-0.5 -top-0.5 grid min-h-[18px] min-w-[18px] place-items-center rounded-full bg-accent px-1 text-[11px] font-bold leading-none text-on-primary">
           {badge > 99 ? '99+' : badge}
         </span>
       ) : null}

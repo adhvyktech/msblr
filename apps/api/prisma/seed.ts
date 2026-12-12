@@ -97,7 +97,7 @@ async function main() {
 
   // ---------- settings ----------
   const settings: Record<string, unknown> = {
-    theme: 'c',
+    theme: 'd',
     upi: { id: 'msblr@upi', payeeName: 'Maheshwari Sabha Bengaluru', qrFileId: null },
     subscription: { amount: 1100, yearMode: 'FY' },
     trustedDeviceDays: 30,
