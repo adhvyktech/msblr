@@ -399,3 +399,97 @@
   content: ''; position: absolute; inset: -1px; border-radius: inherit; pointer-events: none;
   animation: d-badge 2.4s ease-out infinite;
 }
+
+/* ---------- Public website (landing): invitation hero on ivory, radiating medallion, foil-edged cards; no saffron slabs ---------- */
+[data-theme='d'] .ls-hero {
+  color: var(--text);
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(900px 480px at 80% 25%, rgb(224 106 31 / 0.15), transparent 65%),
+    radial-gradient(700px 420px at 0% 100%, rgb(212 162 70 / 0.16), transparent 70%);
+  border-bottom: 1px solid var(--hair);
+}
+[data-theme='d'] .ls-hero::after, [data-theme='d'] .ls-wave { display: none; }
+[data-theme='d'] .ls-motif { color: rgb(212 162 70 / 0.32); }
+[data-theme='d'] .ls-hero h1 { color: var(--text); }
+[data-theme='d'] .ls-hero p[class*='text-white'] { color: var(--muted); }
+[data-theme='d'] .ls-hero p[class*='--gold'] { color: var(--accent); letter-spacing: 0.08em; }
+[data-theme='d'] .ls-hero a[class*='text-white']:not(.ui-btn) { color: var(--primary); }
+[data-theme='d'] .ls-hero span[class*='bg-white/15'] { background: #fff8ee; color: var(--accent); box-shadow: inset 0 0 0 1px var(--hair); }
+[data-theme='d'] .ls-hero .ui-btn--outline { background: var(--surface); }
+[data-theme='d'] .ls-logo-wrap { border-radius: 24%; }
+[data-theme='d'] .ls-logo-wrap::before { background: radial-gradient(circle, rgb(224 106 31 / 0.28) 0%, transparent 65%); }
+[data-theme='d'] .ls-logo { box-shadow: 0 30px 60px -26px rgb(150 70 20 / 0.55), 0 0 0 5px #fffaf2, 0 0 0 6.5px var(--gold); }
+[data-theme='d'] .ls-chip {
+  border: 1px solid transparent;
+  background: linear-gradient(var(--surface), var(--surface)) padding-box, linear-gradient(150deg, var(--hair-strong), var(--line) 40%, color-mix(in srgb, var(--gold) 45%, transparent)) border-box;
+  box-shadow: var(--lift);
+}
+[data-theme='d'] .ls-chip b { color: var(--primary); font-family: var(--head); }
+[data-theme='d'] .ls-eyebrow { color: var(--accent); }
+[data-theme='d'] .ls-eyebrow::before { background: var(--foil); height: 1.5px; }
+
+/* cards: white stock + gold hairline; the highlighted one gets the full foil edge and a saffron glow */
+[data-theme='d'] a.ls-card:is(.bg-accent, .bg-accent-soft) {
+  color: var(--text); border: 1px solid transparent;
+  background: linear-gradient(var(--surface), var(--surface)) padding-box,
+    linear-gradient(150deg, var(--hair-strong), var(--line) 28%, var(--line) 72%, color-mix(in srgb, var(--gold) 45%, transparent)) border-box;
+  box-shadow: var(--lift);
+}
+[data-theme='d'] a.ls-card.bg-accent {
+  background: radial-gradient(420px 180px at 100% 0%, rgb(224 106 31 / 0.12), transparent 70%) padding-box,
+    linear-gradient(var(--surface), var(--surface)) padding-box, var(--foil) border-box;
+}
+[data-theme='d'] a.ls-card.bg-accent [class*='text-white'] { color: var(--muted); }
+[data-theme='d'] a.ls-card.bg-accent > span:last-child > span:first-child { color: var(--text); }
+[data-theme='d'] a.ls-card > svg:last-child, [data-theme='d'] a.ls-card svg.lucide-arrow-right { color: var(--primary); }
+[data-theme='d'] .ls-card:hover { box-shadow: var(--lift-hover); }
+[data-theme='d'] .ls-icon {
+  border: 1px solid transparent; border-radius: 9999px;
+  background: radial-gradient(circle at 50% 35%, #fffdf8, #fbeedb) padding-box, var(--foil) border-box !important;
+  color: var(--primary) !important; box-shadow: 0 6px 16px -10px rgb(150 70 20 / 0.5);
+}
+[data-theme='d'] li.ls-card, [data-theme='d'] a.ls-card.border-line, [data-theme='d'] #contact .border-line {
+  border-color: transparent;
+  background: linear-gradient(var(--surface), var(--surface)) padding-box,
+    linear-gradient(150deg, var(--hair-strong), var(--line) 28%, var(--line) 72%, color-mix(in srgb, var(--gold) 45%, transparent)) border-box;
+  box-shadow: var(--lift);
+}
+
+/* gradient "photo" tiles → ivory band with the logo's rims; tiles with a real photo keep their scrim + white type */
+[data-theme='d'] .ls-tile:not(:has(> img)) {
+  color: var(--text);
+  background:
+    radial-gradient(circle at 100% 0%, transparent 0 60px, rgb(212 162 70 / 0.35) 60px 61px, transparent 61px 84px, rgb(212 162 70 / 0.24) 84px 85px, transparent 85px 140px, rgb(212 162 70 / 0.15) 140px 141px, transparent 142px),
+    radial-gradient(420px 220px at 85% 10%, rgb(224 106 31 / 0.16), transparent 70%),
+    linear-gradient(180deg, #fff8ee, #fdf0de);
+  box-shadow: inset 0 0 0 1px var(--hair);
+}
+[data-theme='d'] .ls-tile:not(:has(> img)) [class*='text-white'] { color: var(--muted); }
+[data-theme='d'] .ls-tile:not(:has(> img)) h3 { color: var(--text); }
+[data-theme='d'] .ls-tile:not(:has(> img)) > p.font-head { color: var(--primary); }
+[data-theme='d'] .ls-tile.ls-date {
+  color: var(--primary); background: linear-gradient(#fffaf2, #fffaf2) padding-box, var(--foil) border-box;
+  border: 1px solid transparent; box-shadow: none;
+}
+[data-theme='d'] .ls-tile.ls-date > span:last-child { color: var(--accent); }
+[data-theme='d'] .ls-phone-in .bg-accent { background: var(--surface); color: var(--primary); box-shadow: inset 0 0 0 1px var(--hair-strong); }
+[data-theme='d'] .ls-phone-in .bg-accent > span { background: var(--line); }
+
+/* advertise band: ivory with glow + foil edge, saffron pill CTA */
+[data-theme='d'] .ls-band {
+  color: var(--text); border: 1px solid transparent;
+  background:
+    radial-gradient(600px 300px at 90% 0%, rgb(224 106 31 / 0.14), transparent 60%) padding-box,
+    linear-gradient(180deg, #fffaf2, #fdf1e1) padding-box, var(--foil) border-box;
+  box-shadow: var(--lift);
+}
+[data-theme='d'] .ls-band [class*='text-white'] { color: var(--muted); }
+[data-theme='d'] .ls-band h2 { color: var(--text); }
+[data-theme='d'] .ls-band p.uppercase { color: var(--accent); }
+[data-theme='d'] .ls-band-cta {
+  position: relative; overflow: hidden; border-radius: 999px; color: #fff; background: var(--saffron);
+  box-shadow: inset 0 1px 0 rgb(255 214 160 / 0.55), 0 8px 18px -10px rgb(191 68 15 / 0.8);
+}
+[data-theme='d'] .ls-band-cta:hover { background: linear-gradient(180deg, #ec7a30, #cc4d12); }
+[data-theme='d'] .ls-card .font-head, [data-theme='d'] .ls-hero .font-head { font-weight: 400; }

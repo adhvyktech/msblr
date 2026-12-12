@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import {
   ArrowRight, BookUser, CalendarDays, FileText, HandHeart, Landmark, Mail, MapPin, Megaphone, Phone, Smartphone, Store, Users,
 } from 'lucide-react';
-import { Avatar, Button, ErrorState, Skeleton } from '@/components/ui';
+import { Avatar, Button, ErrorState, Skeleton, Waves } from '@/components/ui';
 import { useLogo } from '@/app/theme';
 import { useT } from '@/lib/useT';
 import { mapsLink, useFormatDate, useHashScroll, usePublicSite, type PublicSite } from '../api';
@@ -80,6 +80,7 @@ export default function Landing() {
           <div className="ls-reveal-2 order-1 flex justify-center lg:order-2">
             <div className="relative px-10 py-6 sm:px-16">
               <div className="ls-logo-wrap">
+                <Waves />
                 <img src={logo} alt={name} className="ls-logo h-40 w-40 sm:h-64 sm:w-64" />
               </div>
               {d ? (
@@ -147,7 +148,7 @@ function LandingBody({ d }: { d: PublicSite }) {
                 to={f.to}
                 className={`ls-card group flex min-h-[200px] flex-col justify-between rounded-theme p-6 ${f.hl ? 'bg-accent text-white' : 'bg-accent-soft text-ink'}`}
               >
-                <span className={`grid h-12 w-12 place-items-center rounded-2xl ${f.hl ? 'bg-white/20 text-white' : 'bg-surface text-accent'}`}><f.icon size={24} aria-hidden /></span>
+                <span className={`ls-icon grid h-12 w-12 place-items-center rounded-2xl ${f.hl ? 'bg-white/20 text-white' : 'bg-surface text-accent'}`}><f.icon size={24} aria-hidden /></span>
                 <span>
                   <span className="block font-head text-xl font-semibold">{f.title}</span>
                   <span className={`mt-1 block text-sm ${f.hl ? 'text-white/85' : 'text-muted'}`}>{f.body}</span>
@@ -206,7 +207,7 @@ function LandingBody({ d }: { d: PublicSite }) {
                 const dt = new Date(e.startsAt);
                 return (
                   <li key={e.id} className="ls-card flex min-w-[78%] snap-start gap-4 rounded-theme border border-line bg-surface p-4 sm:min-w-0">
-                    <div className="ls-tile grid w-20 shrink-0 place-items-center rounded-2xl py-3 text-center" data-tone={String(i % 4)}>
+                    <div className="ls-tile ls-date grid w-20 shrink-0 place-items-center rounded-2xl py-3 text-center" data-tone={String(i % 4)}>
                       <span className="block font-head text-3xl font-bold leading-none">{dt.getDate()}</span>
                       <span className="mt-1 block text-xs font-bold uppercase tracking-wider">{dt.toLocaleString(lang === 'hi' ? 'hi-IN' : 'en-IN', { month: 'short' })}</span>
                     </div>
@@ -262,7 +263,7 @@ function LandingBody({ d }: { d: PublicSite }) {
           <ul className="grid gap-4 md:grid-cols-3">
             {d.trusts.map((x) => (
               <li key={x.id} className="ls-card flex flex-col rounded-theme border border-line bg-surface p-6">
-                <span className="grid h-12 w-12 place-items-center rounded-2xl bg-accent-soft text-accent"><Landmark size={22} aria-hidden /></span>
+                <span className="ls-icon grid h-12 w-12 place-items-center rounded-2xl bg-accent-soft text-accent"><Landmark size={22} aria-hidden /></span>
                 <h3 className="mt-4 text-lg">{x.name}</h3>
                 {x.description ? <p className="mt-2 line-clamp-4 text-sm text-muted">{x.description}</p> : null}
               </li>
@@ -281,7 +282,7 @@ function LandingBody({ d }: { d: PublicSite }) {
               <h2 className="mt-2 text-2xl text-white sm:text-4xl">{t('advertise.title')}</h2>
               <p className="mt-3 text-white/90">{t('advertise.body')}</p>
             </div>
-            <Link to="/advertise" className="inline-flex min-h-[52px] shrink-0 items-center gap-2 rounded-theme bg-white px-6 font-semibold text-accent shadow-lg transition hover:bg-white/90"><Megaphone size={18} aria-hidden />{t('advertise.cta')}</Link>
+            <Link to="/advertise" className="ls-band-cta inline-flex min-h-[52px] shrink-0 items-center gap-2 rounded-theme bg-white px-6 font-semibold text-accent shadow-lg transition hover:bg-white/90"><Megaphone size={18} aria-hidden />{t('advertise.cta')}</Link>
           </div>
         </div>
       </section>
@@ -337,7 +338,7 @@ function LandingBody({ d }: { d: PublicSite }) {
             ].map((c) => {
               const inner = (
                 <>
-                  <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-primary text-on-primary"><c.icon size={22} aria-hidden /></span>
+                  <span className="ls-icon d-keep grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-primary text-on-primary"><c.icon size={22} aria-hidden /></span>
                   <span className="min-w-0">
                     <span className="block text-sm text-muted">{c.label}</span>
                     <span className="block break-words font-semibold">{c.value || t('contact.notSet')}</span>
