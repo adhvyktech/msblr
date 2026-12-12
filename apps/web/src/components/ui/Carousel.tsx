@@ -59,7 +59,7 @@ export function Carousel({ items, className, height = 220, autoPlay = true, labe
             {it.kind === 'video' && it.src ? (
               <video src={fileSrc(it.src)} className="absolute inset-0 h-full w-full object-cover" muted playsInline autoPlay={active} loop={n < 2} onEnded={() => go(1)} aria-hidden />
             ) : it.src ? (
-              <img src={fileSrc(it.src)} alt="" className={cn('absolute inset-0 h-full w-full object-cover', isD && active && 'd-kb')} loading={idx === 0 ? 'eager' : 'lazy'} />
+              <img src={fileSrc(it.src)} alt={it.title ?? ''} className={cn('absolute inset-0 h-full w-full object-cover', isD && active && 'd-kb')} loading={idx === 0 ? 'eager' : 'lazy'} />
             ) : (
               isD ? (
                 <div className="absolute inset-0" aria-hidden>
@@ -73,9 +73,9 @@ export function Carousel({ items, className, height = 220, autoPlay = true, labe
                 <div className="absolute inset-0 bg-gradient-to-br from-primary via-primary-2 to-accent" />
               )
             )}
-            <div data-scrim className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent" />
+            {it.ad && it.src ? null : <div data-scrim className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent" />}
             {it.ad ? <span className="absolute right-2 top-2 z-10 rounded bg-black/55 px-1.5 py-0.5 text-[10px] font-semibold tracking-wider">AD</span> : null}
-            {it.content ?? (
+            {it.ad && it.src && !it.content ? null : it.content ?? (
               <div className={cn("absolute inset-x-5 bottom-5 pr-16 transition-opacity", isD && !it.src && 'bottom-auto top-1/2 -translate-y-1/2 pr-[38%] sm:left-16 sm:pr-[34%]', active ? "opacity-100 duration-300 delay-300" : "opacity-0 duration-150")}>
                 {it.kicker ? <div className={cn('text-[11px] font-bold uppercase tracking-[0.12em] opacity-90', isD && !it.src && 'mb-1 text-accent opacity-100')}>{it.kicker}</div> : null}
                 {it.title ? <div className="font-head text-xl leading-tight sm:text-2xl" style={{ fontWeight: 'var(--hw)' }}>{it.title}</div> : null}
