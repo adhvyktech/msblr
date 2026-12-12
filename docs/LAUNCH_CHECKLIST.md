@@ -18,7 +18,7 @@ Without this, OTP SMS will not be delivered. Until it is done, the app uses the 
 |---|---|---|---|
 | 1. Principal Entity (PE) registration | Any one DLT portal: Jio TrueConnect, Vodafone Idea Vilpower, Airtel DLT, BSNL, etc. (one portal is enough — it syncs across operators) | Register as "Enterprise" with the documents above; pay the one-time fee (about ₹5,900 incl. GST on most portals) | 1–3 working days for approval |
 | 2. Header (Sender ID) | Same portal | 6-letter header, e.g. `MSBLRS` or `MSBLRE` (category: Service/Transactional) | 1–2 days |
-| 3. Content template | Same portal | OTP template, category **Service Implicit**. Suggested text: `{#var#} is your MSBLR E-Directory login OTP. Valid for 5 minutes. Do not share it with anyone. - Maheshwari Sabha Bengaluru` | 1–2 days |
+| 3. Content template | Same portal | OTP template, category **Service Implicit**. Use this exact text (two lines; the last line lets phones fill the OTP automatically): `{#var#} is your MSBLR E-Directory login OTP. Valid for 5 minutes. Do not share it with anyone. - Maheshwari Sabha Bengaluru` then a new line `@msblr.com #{#var#}`. If a template without the last line was already approved, add this one as a second template. | 1–2 days |
 | 4. SMS provider | MSG91 (or similar) account in the Sabha's name | Add the DLT Entity ID, Header and Template ID; buy SMS credits | Same day |
 | 5. Hand over to Adhvyk | — | Share: provider API key, DLT Entity ID, Header, Template ID | — |
 

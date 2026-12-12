@@ -11,7 +11,7 @@
   "kinds": { "AGM": "AGM", "EC": "EC meeting", "SOCIAL": "Social", "RELIGIOUS": "Religious", "CULTURAL": "Cultural", "SPORTS": "Sports", "OTHER": "Event" },
   "bannerKinds": { "BANNER": "Banner", "AD": "Advertisement", "VIDEO": "Video" },
   "register": "Register",
-  "notice": "Notice PDF",
+  "notice": "Notice / poster",
   "photoN": "Open photo {{n}}",
   "gallery": "Photo gallery",
   "close": "Close",

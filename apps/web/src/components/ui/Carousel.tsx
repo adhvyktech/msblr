@@ -73,7 +73,7 @@ export function Carousel({ items, className, height = 220, autoPlay = true, labe
                 <div className="absolute inset-0 bg-gradient-to-br from-primary via-primary-2 to-accent" />
               )
             )}
-            {it.ad && it.src ? null : <div data-scrim className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent" />}
+            {it.src && (it.ad || !(it.title || it.subtitle || it.kicker || it.content)) ? null : <div data-scrim className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent" />}
             {it.ad ? <span className="absolute right-2 top-2 z-10 rounded bg-black/55 px-1.5 py-0.5 text-[10px] font-semibold tracking-wider">AD</span> : null}
             {it.ad && it.src && !it.content ? null : it.content ?? (
               <div className={cn("absolute inset-x-5 bottom-5 pr-16 transition-opacity", isD && !it.src && 'bottom-auto top-1/2 -translate-y-1/2 pr-[38%] sm:left-16 sm:pr-[34%]', active ? "opacity-100 duration-300 delay-300" : "opacity-0 duration-150")}>

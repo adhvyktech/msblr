@@ -235,7 +235,7 @@ export function VariantD({ d }: { d: HomeData }) {
         <div className="grid min-w-0 content-start gap-7">
           <Greeting name={d.greetingName} />
           <Notices items={d.announcements} />
-          <div className="d-rise d-rise-2"><Carousel items={slides} className="aspect-[8/3]" label={t('carousel')} /></div>
+          <div className="d-rise d-rise-2 min-w-0"><Carousel items={slides} height="auto" className="aspect-[8/3] w-full" label={t('carousel')} /></div>
           <div className="d-rise d-rise-3"><QuickLinks d={d} withContacts /></div>
           <Highlights items={d.highlights} cols />
         </div>
@@ -253,7 +253,7 @@ export function VariantD({ d }: { d: HomeData }) {
     <div className="grid gap-6">
       <Greeting name={d.greetingName} />
       <Notices items={d.announcements} />
-      <div className="d-rise d-rise-2"><Carousel items={slides} className="aspect-[8/3] min-h-[150px]" label={t('carousel')} /></div>
+      <div className="d-rise d-rise-2 min-w-0"><Carousel items={slides} height="auto" className="aspect-[8/3] w-full" label={t('carousel')} /></div>
       <div className="d-rise d-rise-3"><QuickLinks d={d} /></div>
       <Ribbon d={d} />
       <Birthdays people={d.todaysBirthdays} />

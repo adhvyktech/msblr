@@ -8,6 +8,14 @@ export class ConsoleSmsProvider implements SmsProvider {
     if (env.NODE_ENV !== 'test') console.log(`[sms] OTP for ${mobile}: ${code}`);
   }
 }
+/**
+ * The OTP SMS text (must match the approved DLT template, docs/LAUNCH_CHECKLIST.md §1).
+ * The last line is the WebOTP / iOS one-time-code format: Android Chrome and iPhone offer to fill the code;
+ * the Android app reads it through the SMS User Consent API (any 6-digit code in the message).
+ */
+export const otpMessage = (code: string, domain = 'msblr.com') =>
+  `${code} is your MSBLR E-Directory login OTP. Valid for 5 minutes. Do not share it with anyone. - Maheshwari Sabha Bengaluru\n\n@${domain} #${code}`;
+
 let provider: SmsProvider = new ConsoleSmsProvider();
 export const getSmsProvider = () => provider;
 /** Swap in a real gateway (or a spy in tests). */

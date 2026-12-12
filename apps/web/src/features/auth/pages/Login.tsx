@@ -11,6 +11,7 @@ import { formatMobile } from '@/lib/format';
 import { Button } from '@/components/ui/Button';
 import { PhoneInput } from '@/components/ui/forms';
 import { Toggle } from '@/components/ui/forms';
+import { useOtpAutofill } from '@/lib/otpAutofill';
 
 interface Problem { code: string; message: string; details?: { personName?: string; headName?: string; membershipNo?: string } }
 
@@ -27,6 +28,7 @@ export default function Login() {
   const [mobile, setMobile] = useState('');
   const [mobileErr, setMobileErr] = useState<string | undefined>();
   const [digits, setDigits] = useState<string[]>(Array(6).fill(''));
+  const [sends, setSends] = useState(0);
   const [trust, setTrust] = useState(true);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<Problem | null>(null);
@@ -53,6 +55,7 @@ export default function Login() {
       const r = await requestOtp(mobile);
       setResendIn(r.resendAfterSec ?? 30);
       setDigits(Array(6).fill(''));
+      setSends((n) => n + 1);
       setStep('otp');
       setTimeout(() => boxes.current[0]?.focus(), 50);
     } catch (e) {
@@ -91,6 +94,8 @@ export default function Login() {
     boxes.current[nextIdx]?.focus();
     if (arr.every(Boolean) && !busy) void submitCode(arr.join(''));
   };
+  // Fill the boxes from the incoming SMS (Android app / Android Chrome) and log in straight away.
+  useOtpAutofill(step === 'otp', (c) => { if (busy) return; setDigits(c.split('')); void submitCode(c); }, sends);
   const onKey = (i: number, e: KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Backspace' && !digits[i] && i > 0) { boxes.current[i - 1]?.focus(); setDigits((a) => a.map((x, j) => (j === i - 1 ? '' : x))); }
     if (e.key === 'ArrowLeft' && i > 0) boxes.current[i - 1]?.focus();

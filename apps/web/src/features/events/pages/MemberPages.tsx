@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, CalendarDays, Images, MapPin, User } from 'lucide-react';
 import { useT } from '@/lib/useT';
+import { fileSrc } from '@/lib/api';
 import { fmtDate, fmtDateTime } from '@/lib/format';
 import { Badge, Button, Card, EmptyState, ErrorState, ImageWithFallback, PageHeader, Pagination, Select, Skeleton, Tabs } from '@/components/ui';
 import { useEvent, useEvents, useHighlight, useHighlights, useZones } from '../api';
@@ -50,6 +51,7 @@ export function EventDetailPage() {
         {e.body ? <p className="mt-4 whitespace-pre-line">{e.body}</p> : null}
         <EventLinks e={e} className="mt-4" />
       </Card>
+      {e.noticeUrl ? <NoticePoster url={e.noticeUrl} title={e.title} /> : null}
       {e.highlights.length ? (
         <section className="mt-6">
           <h2 className="mb-2 text-lg">{t('highlightsFromEvent')}</h2>
@@ -57,6 +59,17 @@ export function EventDetailPage() {
         </section>
       ) : null}
     </article>
+  );
+}
+
+/** Shows the event notice inline when it is an image (a poster); PDFs fail to load as an image and stay hidden. */
+function NoticePoster({ url, title }: { url: string; title: string }) {
+  const [ok, setOk] = useState(true);
+  if (!ok) return null;
+  return (
+    <a href={fileSrc(url)} target="_blank" rel="noopener noreferrer" className="ui-card mt-4 block overflow-hidden rounded-theme border border-line bg-surface p-2">
+      <img src={fileSrc(url)} alt={title} loading="lazy" onError={() => setOk(false)} className="mx-auto max-h-[80vh] w-auto rounded-[calc(var(--r)-6px)]" />
+    </a>
   );
 }
 

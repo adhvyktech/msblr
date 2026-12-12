@@ -1,3 +1,4 @@
+import { useOtpAutofill } from '@/lib/otpAutofill';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -10,6 +11,7 @@ export default function RegisterStatus() {
   const [mobile, setMobile] = useState('');
   const [sent, setSent] = useState(false);
   const [code, setCode] = useState('');
+  useOtpAutofill(sent, setCode);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [res, setRes] = useState<RegStatus | null>(null);

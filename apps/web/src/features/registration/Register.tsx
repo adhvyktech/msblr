@@ -1,3 +1,4 @@
+import { useOtpAutofill } from '@/lib/otpAutofill';
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -209,6 +210,7 @@ function HeadStep({ head, zones, verified, onVerified, onNext }: {
   const [showVerifyErr, setShowVerifyErr] = useState(false);
   const validMobile = /^[6-9]\d{9}$/.test(mobile);
   useEffect(() => { setSent(false); setCode(''); setOtpErr(null); }, [mobile]);
+  useOtpAutofill(sent, setCode);
 
   const send = async () => {
     setBusy(true); setOtpErr(null);

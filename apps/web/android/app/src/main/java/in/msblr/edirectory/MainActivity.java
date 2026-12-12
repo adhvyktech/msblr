@@ -8,6 +8,7 @@ public class MainActivity extends BridgeActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        registerPlugin(SmsConsentPlugin.class); // one-tap OTP autofill (SMS User Consent API)
         super.onCreate(savedInstanceState);
         // Edge-to-edge and insets are handled by Capacitor's SystemBars (insetsHandling: 'css') — see capacitor.config.ts.
     }
