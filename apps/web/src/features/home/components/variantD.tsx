@@ -6,7 +6,7 @@ import { useAuth } from '@/lib/auth';
 import { useT } from '@/lib/useT';
 import { cn } from '@/lib/cn';
 import { fmtNumber } from '@/lib/format';
-import { AdSlot, Avatar, Carousel, ImageWithFallback } from '@/components/ui';
+import { AdSlot, Avatar, Carousel, CountUp, ImageWithFallback, Waves } from '@/components/ui';
 import type { Announcement, EventItem, HighlightItem } from '@/features/events/api';
 import type { HomeBirthday, HomeData } from '../api';
 import { useIsDesktop } from '../useMedia';
@@ -87,7 +87,7 @@ function QuickLinks({ d, withContacts }: { d: HomeData; withContacts?: boolean }
     <nav aria-label={t('carousel')} className={cn('grid gap-x-1 gap-y-4', withContacts ? 'grid-cols-5' : 'grid-cols-4')}>
       {items.map(({ to, icon: Icon, label, sub }) => (
         <Link key={to} to={to} className="flex min-w-0 flex-col items-center gap-2 rounded-theme-sm py-1 text-center">
-          <span className="d-ringicon relative h-[62px] w-[62px] sm:h-[70px] sm:w-[70px]"><Icon size={26} strokeWidth={1.8} aria-hidden /></span>
+          <span className="d-ringicon relative h-[62px] w-[62px] sm:h-[70px] sm:w-[70px]"><span aria-hidden className="d-ripple" /><Icon size={26} strokeWidth={1.8} aria-hidden /></span>
           <span className="w-full truncate text-[15px] font-semibold leading-tight">{label}</span>
           <span className="-mt-1.5 w-full truncate text-[12px] text-muted">{sub}</span>
         </Link>
@@ -106,7 +106,7 @@ function Ribbon({ d, vertical }: { d: HomeData; vertical?: boolean }) {
       <dl className={cn('grid py-4', vertical ? 'grid-cols-3 gap-2' : 'grid-cols-3')}>
         {stats.map(([v, l, to], i) => (
           <Link key={l} to={to} className={cn('flex flex-col items-center text-center', i > 0 && 'border-l border-[color:var(--hair)]')}>
-            <dd className="d-foil-text font-head text-[30px] leading-none sm:text-[34px]">{fmtNumber(v)}</dd>
+            <dd className="d-foil-text font-head text-[30px] leading-none sm:text-[34px]"><CountUp value={v} format={fmtNumber} /></dd>
             <dt className="mt-1.5 text-[12px] font-semibold uppercase tracking-[0.12em] text-muted">{l}</dt>
           </Link>
         ))}
@@ -125,7 +125,7 @@ function Birthdays({ people }: { people: HomeBirthday[] }) {
         <ul className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 scrollbar-none lg:mx-0 lg:flex-wrap lg:px-0">
           {people.map((p) => (
             <li key={p.id} className="flex w-[78px] shrink-0 flex-col items-center gap-1.5 text-center">
-              <span className="d-avatar-rim"><Avatar name={p.name} src={p.photoUrl} size={60} /></span>
+              <span className="relative inline-flex rounded-full"><Waves soft /><span className="d-avatar-rim is-live"><Avatar name={p.name} src={p.photoUrl} size={60} /></span></span>
               <span className="w-full truncate text-[14px] font-semibold">{p.name.split(' ')[0]}</span>
             </li>
           ))}
@@ -133,6 +133,14 @@ function Birthdays({ people }: { people: HomeBirthday[] }) {
       )}
     </section>
   );
+}
+
+/** 0 = today, 1 = tomorrow, otherwise null — for the live marker on the nearest events. */
+function dayOffset(iso: string): 0 | 1 | null {
+  const d = new Date(iso); const now = new Date();
+  const a = Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()); const b = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+  const diff = Math.round((a - b) / 86_400_000);
+  return diff === 0 ? 0 : diff === 1 ? 1 : null;
 }
 
 function DateMark({ iso }: { iso: string }) {
@@ -159,6 +167,9 @@ function Events({ events }: { events: EventItem[] }) {
               <Link to={`/events/${e.id}`} className="flex items-center gap-3 px-4 py-3.5">
                 <DateMark iso={e.startsAt} />
                 <span className="min-w-0 flex-1">
+                  {dayOffset(e.startsAt) !== null ? (
+                    <span className="mb-0.5 flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.12em] text-primary"><span className="d-live" aria-hidden />{t(dayOffset(e.startsAt) === 0 ? 'today' : 'tomorrow')}</span>
+                  ) : null}
                   <span className="block truncate text-[16px] font-semibold">{e.title}</span>
                   {e.venue ? <span className="block truncate text-[14px] text-muted">{e.venue}</span> : null}
                 </span>

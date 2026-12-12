@@ -14,7 +14,7 @@ export const isKey = (k: string) => k === 'AGM' || k === 'EC';
 export function DateBox({ iso, hot }: { iso: string; hot?: boolean }) {
   const d = dayjs(iso);
   return (
-    <div className={cn('w-14 shrink-0 rounded-xl py-1.5 text-center', hot ? 'bg-primary text-on-primary' : 'bg-accent-soft text-primary')}>
+    <div className={cn('d-datebox w-14 shrink-0 rounded-xl py-1.5 text-center', hot ? 'is-hot bg-primary text-on-primary d-keep' : 'bg-accent-soft text-primary')}>
       <div className="font-head text-2xl leading-none" style={{ fontWeight: 'var(--hw)' }}>{d.format('D')}</div>
       <div className="text-[11px] font-bold uppercase">{d.format('MMM')}</div>
     </div>

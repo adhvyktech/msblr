@@ -4,6 +4,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import { fileSrc } from '@/lib/api';
 import { useIsD, useLogo } from '@/app/theme';
+import { Waves } from './Motion';
 
 export interface CarouselItem {
   id: string | number;
@@ -58,13 +59,13 @@ export function Carousel({ items, className, height = 220, autoPlay = true, labe
             {it.kind === 'video' && it.src ? (
               <video src={fileSrc(it.src)} className="absolute inset-0 h-full w-full object-cover" muted playsInline autoPlay={active} loop={n < 2} onEnded={() => go(1)} aria-hidden />
             ) : it.src ? (
-              <img src={fileSrc(it.src)} alt="" className="absolute inset-0 h-full w-full object-cover" loading={idx === 0 ? 'eager' : 'lazy'} />
+              <img src={fileSrc(it.src)} alt="" className={cn('absolute inset-0 h-full w-full object-cover', isD && active && 'd-kb')} loading={idx === 0 ? 'eager' : 'lazy'} />
             ) : (
               isD ? (
                 <div className="absolute inset-0" aria-hidden>
                   <div className="absolute inset-0 bg-[radial-gradient(520px_260px_at_88%_40%,rgb(224_106_31/0.16),transparent_70%)]" />
                   <span className="d-medallion absolute right-[8%] top-1/2 h-[84px] w-[84px] -translate-y-1/2 rounded-[24%] sm:h-[124px] sm:w-[124px]">
-                    <span className="d-ring" /><span className="d-ring" />
+                    <span className="d-ring" /><span className="d-ring" /><Waves />
                     <img src={logo} alt="" className="relative h-full w-full rounded-[22%] object-cover" />
                   </span>
                 </div>

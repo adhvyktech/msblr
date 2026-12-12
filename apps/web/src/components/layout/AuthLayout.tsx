@@ -5,6 +5,7 @@ import { Link } from 'react-router-dom';
 import { useLogo } from '@/app/theme';
 import { APP_MODE } from '@/lib/appMode';
 import { useIsD } from '@/app/theme';
+import { Waves } from '@/components/ui/Motion';
 
 /** Centered card layout for login / registration entry. */
 export function AuthLayout() {
@@ -20,7 +21,7 @@ export function AuthLayout() {
         <div className="flex w-full max-w-md justify-end py-3"><LangSwitch /></div>
         <header className="d-rise mt-3 flex flex-col items-center text-center">
           <span className="d-medallion relative h-[96px] w-[96px] rounded-[24%] sm:h-[108px] sm:w-[108px]">
-            <span className="d-ring" /><span className="d-ring" />
+            <span className="d-ring" /><span className="d-ring" /><Waves />
             <img src={logo} alt={t('appName')} width={108} height={108} className="relative h-full w-full rounded-[22%] object-cover" />
           </span>
           <h1 className="mt-8 text-[26px] leading-tight sm:text-[28px]">{tc('sabhaName')}</h1>

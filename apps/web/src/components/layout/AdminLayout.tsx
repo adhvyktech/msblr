@@ -111,7 +111,7 @@ export function AdminLayout() {
           <AvatarMenu inAdmin />
         </div>
       </header>
-      <main id="main" key={loc.pathname} className="px-4 pb-12 pt-5 lg:px-8 lg:pt-6"><Outlet /></main>
+      <main id="main" key={loc.pathname} className="d-page px-4 pb-12 pt-5 lg:px-8 lg:pt-6"><Outlet /></main>
     </div>
   );
 }

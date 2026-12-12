@@ -237,3 +237,165 @@
   box-shadow: inset 4px 0 0 color-mix(in srgb, currentColor 75%, transparent), var(--lift);
 }
 [data-theme='d'] :is(.rounded-theme, .rounded-theme-sm):is(.bg-warning-soft) { color: inherit; box-shadow: inset 4px 0 0 var(--warning), var(--lift); }
+
+/* =====================================================================================
+ * Motion layer ("lively") — 2026-12-12. Everything animates transform / opacity / background-position only,
+ * stays scoped to D, and is switched off for prefers-reduced-motion (see the end of this file).
+ * ===================================================================================== */
+
+/* Animatable angle for rotating foil (Chrome/Edge/Safari 16.4+/Firefox 128+; older browsers keep a static rim) */
+@property --d-spin { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+
+/* ---------- 1. Breathing sunrise: the canvas glow slowly swells and settles ---------- */
+[data-theme='d'] .d-canvas { isolation: isolate; position: relative; }
+[data-theme='d'] .d-canvas::before {
+  content: ''; position: absolute; z-index: -1; left: 50%; top: -260px; width: 1200px; height: 620px; margin-left: -600px;
+  pointer-events: none; border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(236 122 48 / 0.20), rgb(240 207 122 / 0.10) 55%, transparent);
+  animation: d-breathe 9s ease-in-out infinite;
+}
+@keyframes d-breathe { 0%, 100% { transform: scale(1); opacity: 0.85; } 50% { transform: scale(1.12); opacity: 1; } }
+
+/* ---------- 2. Radiating rings ("pulse radiator"): ripples of foil leaving a medallion ---------- */
+[data-theme='d'] .d-wave {
+  position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  border: 1.5px solid rgb(224 140 60 / 0.55);
+  animation: d-radiate 3.6s cubic-bezier(0.15, 0.6, 0.3, 1) infinite;
+}
+[data-theme='d'] .d-wave.w2 { animation-delay: 1.2s; }
+[data-theme='d'] .d-wave.w3 { animation-delay: 2.4s; }
+[data-theme='d'] .d-wave.is-soft.w2 { animation-delay: 1.5s; }
+[data-theme='d'] .d-wave.is-soft.w3 { animation-delay: 3s; }
+@keyframes d-radiate { 0% { transform: scale(1); opacity: 0.75; } 100% { transform: scale(1.9); opacity: 0; } }
+/* softer variant for content (profile photo, birthdays) */
+[data-theme='d'] .d-wave.is-soft { border-color: rgb(212 162 70 / 0.45); animation-duration: 4.5s; }
+@keyframes d-radiate-soft { 0% { transform: scale(1); opacity: 0.6; } 100% { transform: scale(1.45); opacity: 0; } }
+[data-theme='d'] .d-wave.is-soft { animation-name: d-radiate-soft; }
+
+/* Live dot: a saffron point with a ring that keeps radiating (Today, pending items) */
+[data-theme='d'] .d-live { position: relative; display: inline-block; width: 8px; height: 8px; border-radius: 9999px; background: var(--primary-2); }
+[data-theme='d'] .d-live::after {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; background: var(--primary-2);
+  animation: d-ping 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+@keyframes d-ping { 0% { transform: scale(1); opacity: 0.7; } 80%, 100% { transform: scale(2.8); opacity: 0; } }
+
+/* Count badges (notifications, admin pending) radiate so they are noticed */
+[data-theme='d'] .ui-count { overflow: visible; }
+[data-theme='d'] .ui-count::after {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: 0 0 0 0 rgb(224 106 31 / 0.55);
+  animation: d-badge 2.4s ease-out infinite;
+}
+@keyframes d-badge { 0% { box-shadow: 0 0 0 0 rgb(224 106 31 / 0.55); } 70%, 100% { box-shadow: 0 0 0 9px rgb(224 106 31 / 0); } }
+[data-theme='d'] span.ui-count { position: relative; }
+[data-theme='d'] .ui-count.absolute { position: absolute; }
+
+/* ---------- 3. Gradient life ---------- */
+/* Saffron buttons: a light streak sweeps across now and then (lacquer catching the light) */
+[data-theme='d'] .ui-btn--primary,
+[data-theme='d'] .bg-primary.text-on-primary:not(.d-keep) { position: relative; overflow: hidden; isolation: isolate; }
+[data-theme='d'] .ui-btn--primary::after,
+[data-theme='d'] a.bg-primary.text-on-primary::after {
+  content: ''; position: absolute; inset: -2px auto -2px -60%; width: 45%; z-index: -1; pointer-events: none;
+  background: linear-gradient(100deg, transparent, rgb(255 236 200 / 0.55), transparent);
+  transform: skewX(-18deg) translateX(0);
+  animation: d-sheen 6.5s ease-in-out infinite;
+}
+@keyframes d-sheen { 0%, 62% { transform: skewX(-18deg) translateX(0); } 88%, 100% { transform: skewX(-18deg) translateX(420%); } }
+[data-theme='d'] .ui-btn--primary:active:not(:disabled), [data-theme='d'] .ui-btn:active:not(:disabled) { transform: scale(0.97); }
+[data-theme='d'] .ui-btn { transition: transform 0.12s ease, background 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease; }
+
+/* Foil that moves: rules, page-title underline, foil numerals and the diamond ornaments glint */
+[data-theme='d'] .ui-page-title::after,
+[data-theme='d'] .d-diamond,
+[data-theme='d'] .ui-section-title::before { background-size: 250% 100%; animation: d-foil 5s ease-in-out infinite; }
+@keyframes d-foil { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+[data-theme='d'] .d-foil-text {
+  background-image: linear-gradient(100deg, #a8390a 0%, #d9661e 30%, #f2a04a 45%, #d9661e 60%, #a8390a 100%);
+  background-size: 260% 100%; animation: d-foil 6s ease-in-out infinite;
+}
+
+/* Rotating foil rim on the selected person / medallion rings */
+[data-theme='d'] .d-avatar-rim.is-live,
+[data-theme='d'] .d-medallion > .d-ring:first-of-type {
+  background: conic-gradient(from var(--d-spin), #b8862f, #f3d98b, #c9973b, #fff1c4, #b8862f, #f0cf7a, #b8862f);
+  animation: d-spin 8s linear infinite;
+}
+@keyframes d-spin { to { --d-spin: 360deg; } }
+
+/* Cards: a faint saffron wash follows hover; tap gives a press */
+[data-theme='d'] a .ui-card, [data-theme='d'] a.ui-card, [data-theme='d'] .ui-card:has(> a:first-child) { transition: transform 0.25s ease, box-shadow 0.25s ease; }
+[data-theme='d'] a:hover > .ui-card, [data-theme='d'] a.ui-card:hover { transform: translateY(-2px); }
+[data-theme='d'] a.ui-card:active { transform: scale(0.985); }
+
+/* Ring icons: a ripple leaves the ring when touched / hovered */
+[data-theme='d'] .d-ringicon { overflow: visible; }
+[data-theme='d'] a:hover .d-ringicon, [data-theme='d'] a:focus-visible .d-ringicon { box-shadow: 0 10px 22px -12px rgb(191 68 15 / 0.6); }
+[data-theme='d'] a:hover .d-ringicon > .d-ripple, [data-theme='d'] a:active .d-ringicon > .d-ripple, [data-theme='d'] .d-ringicon.is-on > .d-ripple {
+  animation: d-radiate-soft 1.6s ease-out infinite;
+}
+[data-theme='d'] .d-ripple { position: absolute; inset: 0; border-radius: inherit; border: 1.5px solid rgb(224 140 60 / 0.5); opacity: 0; pointer-events: none; }
+
+/* Bottom tab: the active mark draws in; icon lifts */
+[data-theme='d'] .d-tab-mark { animation: d-mark 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes d-mark { from { transform: translateX(-50%) scaleX(0.2); opacity: 0; } to { transform: translateX(-50%) scaleX(1); opacity: 1; } }
+[data-theme='d'] .d-tabbar a[aria-current='page'] svg { animation: d-hop 0.45s cubic-bezier(0.3, 1.6, 0.5, 1) both; }
+@keyframes d-hop { 0% { transform: translateY(0); } 40% { transform: translateY(-4px); } 100% { transform: translateY(0); } }
+
+/* ---------- 4. Entrances ---------- */
+/* Page content fades up on navigation */
+[data-theme='d'] .d-page > * { animation: d-rise 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+/* Lists and grids of cards cascade in */
+[data-theme='d'] .d-page :is(.grid, ul) > :is(.ui-card, li) { animation: d-rise 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+[data-theme='d'] .d-page :is(.grid, ul) > :nth-child(2) { animation-delay: 0.05s; }
+[data-theme='d'] .d-page :is(.grid, ul) > :nth-child(3) { animation-delay: 0.1s; }
+[data-theme='d'] .d-page :is(.grid, ul) > :nth-child(4) { animation-delay: 0.15s; }
+[data-theme='d'] .d-page :is(.grid, ul) > :nth-child(5) { animation-delay: 0.2s; }
+[data-theme='d'] .d-page :is(.grid, ul) > :nth-child(6) { animation-delay: 0.25s; }
+[data-theme='d'] .d-page :is(.grid, ul) > :nth-child(n + 7) { animation-delay: 0.3s; }
+/* Admin sidebar items slide in once */
+[data-theme='d'] .d-side nav > a, [data-theme='d'] .d-side nav > div { animation: d-slide 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+[data-theme='d'] .d-side nav > div:nth-child(2) { animation-delay: 0.05s; }
+[data-theme='d'] .d-side nav > div:nth-child(3) { animation-delay: 0.1s; }
+[data-theme='d'] .d-side nav > div:nth-child(n + 4) { animation-delay: 0.15s; }
+@keyframes d-slide { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: none; } }
+
+/* Banner photos drift slowly (Ken Burns) while shown */
+[data-theme='d'] .ui-carousel img.d-kb { animation: d-kb 9s ease-out both; }
+@keyframes d-kb { from { transform: scale(1.0); } to { transform: scale(1.08); } }
+
+/* Skeletons shimmer in foil tones */
+[data-theme='d'] .bg-ink\/10 > .animate-\[shimmer_1\.4s_infinite\] { background-image: linear-gradient(90deg, transparent, rgb(243 217 139 / 0.45), transparent); }
+
+/* ---------- 5. Reduced motion: keep everything still ---------- */
+@media (prefers-reduced-motion: reduce) {
+  [data-theme='d'] *, [data-theme='d'] *::before, [data-theme='d'] *::after { animation: none !important; }
+  [data-theme='d'] .d-wave, [data-theme='d'] .d-ripple { display: none; }
+}
+
+/* ---------- Business cards: ivory band with rims (no saffron slab), round foil-rimmed mark ---------- */
+[data-theme='d'] .d-band {
+  background:
+    radial-gradient(circle at 18% 120%, transparent 0 46px, rgb(212 162 70 / 0.35) 46px 47px, transparent 47px 64px, rgb(212 162 70 / 0.22) 64px 65px, transparent 65px 110px, rgb(212 162 70 / 0.14) 110px 111px, transparent 112px),
+    radial-gradient(360px 140px at 90% 0%, rgb(224 106 31 / 0.16), transparent 70%),
+    linear-gradient(180deg, #fff8ee, #fdf1e1);
+  border-bottom: 1px solid var(--hair);
+}
+[data-theme='d'] .d-biz-mark {
+  border-radius: 9999px; border-color: transparent; font-size: 22px;
+  background: radial-gradient(circle at 50% 35%, #fffdf8, #fbeedb) padding-box, var(--foil) border-box;
+  border-width: 1.5px; box-shadow: 0 6px 16px -10px rgb(150 70 20 / 0.5);
+}
+
+/* ---------- Event date boxes: engraved date on ivory with a foil edge; key meetings get a saffron edge + live ring ---------- */
+[data-theme='d'] .d-datebox {
+  position: relative; color: var(--primary) !important;
+  background: linear-gradient(#fffaf2, #fffaf2) padding-box, var(--foil) border-box !important;
+  border: 1px solid transparent; box-shadow: none !important;
+}
+[data-theme='d'] .d-datebox > div:last-child { color: var(--accent); letter-spacing: 0.1em; }
+[data-theme='d'] .d-datebox.is-hot { background: linear-gradient(#fff4e8, #fff4e8) padding-box, var(--saffron) border-box !important; border-width: 1.5px; }
+[data-theme='d'] .d-datebox.is-hot::after {
+  content: ''; position: absolute; inset: -1px; border-radius: inherit; pointer-events: none;
+  animation: d-badge 2.4s ease-out infinite;
+}

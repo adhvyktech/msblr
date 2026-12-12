@@ -23,6 +23,27 @@ The idea: the app should feel like a printed Marwari invitation card (*nimantran
 - `screens/2-members-list-mobile.jpg`: directory entries styled like a printed Sabha register
 - `screens/3-family-profile-mobile.jpg`: medallion header, then a family strip to switch person, then details
 
+## Motion layer ("lively", added 2026-12-12)
+Live board: `motion-samples.html` (one self-contained file; open it in any browser or send it as is).
+| Effect | Where |
+|---|---|
+| Breathing sunrise glow | Background of every screen, very slow |
+| Radiating foil rings ("pulse radiator") + turning foil rim | Logo medallion on login and the banner |
+| Soft halo ripples + turning rim | Selected person on the family profile; birthday faces on Home |
+| Live dot that keeps radiating | Events today/tomorrow ("Today" / "Tomorrow" label) |
+| Radiating count badges | Notification bell; admin pending counts |
+| Light streak across saffron buttons, press-in on tap | All main buttons and Call links |
+| Ring ripple + lift | Home quick links, admin KPI cards |
+| Glinting foil | Page-title underline, heading diamonds, foil numbers |
+| Count-up numbers | Home community ribbon |
+| Cascading entrance | Page content and card lists (directory, events, admin tables); admin sidebar |
+| Ken Burns drift | Banner photos while shown |
+| Tab marker draws in, icon hops | Phone bottom tabs |
+
+Rules: only `transform` / `opacity` / `background-position` are animated (smooth on low-end phones); all of it is in `theme-d.css`; nothing moves for people who turn on "reduce motion".
+
+Screen samples of every screen, phone (390 px) and web (1280 px), member and admin: `samples/` (`m-*` phone, `w-*` web). One-page overviews: `overview-mobile.jpg` (25 phone screens) and `overview-web.jpg` (24 web screens).
+
 ## How it's switched (the old UI is kept safe)
 - D is a fourth value of the existing `theme` setting (`a | b | c | d`). **Admin → Settings → Appearance → "C · Warm Community (previous)"** puts the old UI back for everyone at once, with no redeploy. The app reads the same setting.
 - `?theme=c` / `?theme=d` in the URL previews either look for the current tab session only.

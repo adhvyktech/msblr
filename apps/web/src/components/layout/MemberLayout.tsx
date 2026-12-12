@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { Briefcase, CalendarDays, Home, Landmark, Phone, Search, User, Users, X, type LucideIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/cn';
@@ -33,6 +33,7 @@ export function MemberLayout() {
   const nav = useNavigate();
   const [mobileSearch, setMobileSearch] = useState(false);
   const isD = useIsD();
+  const loc = useLocation();
   const search = (q: string) => { if (q) nav(`/members?q=${encodeURIComponent(q)}`); };
   return (
     <div className="d-canvas min-h-screen bg-bg lg:pl-[92px]">
@@ -72,7 +73,7 @@ export function MemberLayout() {
         {mobileSearch ? <div className="px-4 pb-3 lg:hidden"><SearchInput autoFocus rounded onSearch={(q) => { search(q); if (q) setMobileSearch(false); }} placeholder={t('search.placeholder')} /></div> : null}
       </header>
 
-      <main id="main" className="mx-auto max-w-[1320px] px-4 pb-28 pt-5 lg:px-8 lg:pb-10 lg:pt-6">
+      <main id="main" key={isD ? loc.pathname : undefined} className="d-page mx-auto max-w-[1320px] px-4 pb-28 pt-5 lg:px-8 lg:pb-10 lg:pt-6">
         <Outlet />
       </main>
 

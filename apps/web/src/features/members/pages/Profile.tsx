@@ -10,6 +10,7 @@ import { relationKey } from '@/features/family/PersonForm';
 import { ActionLink } from '../ActionLink';
 import { useFamilyDetail } from '../api';
 import { useIsD } from '@/app/theme';
+import { Waves } from '@/components/ui/Motion';
 
 function Row({ icon: Icon, label, children }: { icon: LucideIcon; label: string; children: ReactNode }) {
   return (
@@ -47,7 +48,7 @@ export default function Profile() {
       {isD ? (
         <Card className="d-cover relative overflow-hidden !p-0 text-center">
           <div className="relative px-4 pb-6 pt-8 sm:px-6">
-            <span className="d-avatar-rim d-rise mx-auto"><Avatar name={p.name} src={p.photoUrl} size={104} /></span>
+            <span className="d-rise relative mx-auto inline-flex rounded-full"><Waves soft /><span className="d-avatar-rim is-live"><Avatar name={p.name} src={p.photoUrl} size={104} /></span></span>
             <h1 className="d-rise d-rise-2 mt-4 break-words text-[26px] leading-tight sm:text-[30px]">{p.title ? `${p.title} ` : ''}{p.name}</h1>
             <p className="d-rise d-rise-2 mt-1.5 flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 text-[12px] font-semibold uppercase tracking-[0.12em] text-accent">
               <span>{family.membershipNo}</span>
@@ -99,7 +100,7 @@ export default function Profile() {
               return (
                 <li key={x.id}>
                   <button type="button" onClick={() => setPid(x.id)} aria-pressed={on} className="group flex w-[88px] flex-col items-center gap-1.5 rounded-theme-sm px-1 py-2">
-                    <span className={cn('rounded-full p-[2px] transition-transform group-hover:-translate-y-0.5', on ? 'd-avatar-rim' : 'ring-1 ring-line')}><Avatar name={x.name} src={x.photoUrl} size={58} className="ring-2 ring-surface" /></span>
+                    <span className={cn('rounded-full p-[2px] transition-transform group-hover:-translate-y-0.5', on ? 'd-avatar-rim is-live' : 'ring-1 ring-line')}><Avatar name={x.name} src={x.photoUrl} size={58} className="ring-2 ring-surface" /></span>
                     <span className={cn('w-full truncate text-center text-[14px] font-semibold', on && 'text-primary')}>{x.name.split(' ')[0]}</span>
                     <span className="w-full truncate text-center text-[12px] text-muted">{x.isHead ? t('profile.head') : tf(relationKey(x.relation))}</span>
                   </button>

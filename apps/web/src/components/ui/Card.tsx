@@ -16,7 +16,7 @@ export function Card({ padded = true, tone = 'default', className, ...rest }: Ca
       className={cn(
         'rounded-theme border',
         tone === 'default' && 'ui-card border-line bg-surface shadow-card',
-        (tone === 'primary' || tone === 'accent') && 'ui-card--fill',
+        (tone === 'primary' || tone === 'accent') && 'ui-card--fill d-keep',
         tone === 'accent-soft' && 'ui-card--soft',
         tone === 'accent' && 'border-transparent bg-accent text-on-primary',
         tone === 'accent-soft' && 'border-transparent bg-accent-soft',
@@ -108,6 +108,7 @@ export function StatCard({ label, value, icon: Icon, hint, tone = 'default', to,
     <Card tone={tone} className={cn('flex h-full flex-col justify-between gap-4', to && 'transition-shadow hover:shadow-pop', className)}>
       {Icon ? (
         <div className={cn('grid h-11 w-11 place-items-center rounded-2xl', isD ? 'd-ringicon relative h-12 w-12 rounded-full' : tone === 'default' || tone === 'accent-soft' ? 'bg-surface text-accent' : 'bg-white/20')}>
+          {isD ? <span aria-hidden className="d-ripple" /> : null}
           <Icon size={22} aria-hidden />
         </div>
       ) : null}

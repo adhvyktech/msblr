@@ -12,5 +12,6 @@ export * from './States';
 export * from './Toast';
 export * from './LangSwitch';
 export * from './Carousel';
+export * from './Motion';
 export * from './AdSlot';
 export * from './FilterBar';

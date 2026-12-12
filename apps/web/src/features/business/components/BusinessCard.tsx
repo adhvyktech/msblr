@@ -15,16 +15,16 @@ export function ContactActions({ b, className, labels = false }: { b: Business; 
   return (
     <div className={cn('flex gap-2', className)}>
       {b.phone ? (
-        <a href={`tel:${digits}`} className={cn(btn, 'border-primary bg-primary text-on-primary hover:bg-primary-2')} aria-label={`${tc('actions.call')} ${b.name}`}>
+        <a href={`tel:${digits}`} className={cn(btn, 'ui-btn ui-btn--primary border-primary bg-primary text-on-primary hover:bg-primary-2')} aria-label={`${tc('actions.call')} ${b.name}`}>
           <Phone size={16} aria-hidden />{labels ? <span>{tc('actions.call')}</span> : null}
         </a>
       ) : null}
       {b.whatsapp ? (
-        <a href={whatsappLink(b.whatsapp)} target="_blank" rel="noopener noreferrer" className={cn(btn, 'border-success bg-success text-white hover:opacity-90')} aria-label={`${tc('actions.whatsapp')} ${b.name}`}>
+        <a href={whatsappLink(b.whatsapp)} target="_blank" rel="noopener noreferrer" className={cn(btn, 'ui-btn ui-btn--success border-success bg-success text-white hover:opacity-90')} aria-label={`${tc('actions.whatsapp')} ${b.name}`}>
           <MessageCircle size={16} aria-hidden />{labels ? <span>{tc('actions.whatsapp')}</span> : null}
         </a>
       ) : null}
-      <a href={directionsUrl(b)} target="_blank" rel="noopener noreferrer" className={cn(btn, 'border-primary bg-transparent text-primary hover:bg-primary/10')} aria-label={`${tc('actions.directions')} ${b.name}`}>
+      <a href={directionsUrl(b)} target="_blank" rel="noopener noreferrer" className={cn(btn, 'ui-btn ui-btn--outline border-primary bg-transparent text-primary hover:bg-primary/10')} aria-label={`${tc('actions.directions')} ${b.name}`}>
         <MapPin size={16} aria-hidden />{labels ? <span>{tc('actions.directions')}</span> : null}
       </a>
     </div>
@@ -39,11 +39,11 @@ export function BusinessCard({ b }: { b: Business }) {
       <Link to={`/business/${b.id}`} className="block" aria-label={b.name}>
         {cover
           ? <ImageWithFallback src={cover} alt="" className="h-24 w-full object-cover" />
-          : <div className="h-24 w-full bg-gradient-to-br from-primary/80 via-primary-2/70 to-accent/70" aria-hidden />}
+          : <div className="d-band h-24 w-full bg-gradient-to-br from-primary/80 via-primary-2/70 to-accent/70" aria-hidden />}
       </Link>
       <div className="flex flex-1 flex-col p-3.5">
         <div className="-mt-10 flex items-end">
-          <div className="relative z-[1] grid h-[52px] w-[52px] place-items-center overflow-hidden rounded-xl border border-line bg-surface font-head text-xl text-primary" style={{ fontWeight: 'var(--hw)' }}>
+          <div className="d-biz-mark relative z-[1] grid h-[52px] w-[52px] place-items-center overflow-hidden rounded-xl border border-line bg-surface font-head text-xl text-primary" style={{ fontWeight: 'var(--hw)' }}>
             {b.logoUrl ? <ImageWithFallback src={b.logoUrl} alt="" className="h-full w-full object-cover" /> : b.name.slice(0, 1).toUpperCase()}
           </div>
         </div>

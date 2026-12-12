@@ -36,7 +36,7 @@ export default function BusinessDetail() {
       <div className="relative overflow-hidden rounded-theme">
         {b.photoUrls[0]
           ? <ImageWithFallback src={b.photoUrls[0]} alt="" className="h-48 w-full object-cover sm:h-60" />
-          : <div className="h-48 w-full bg-gradient-to-br from-primary via-primary-2 to-accent sm:h-60" aria-hidden />}
+          : <div className="d-band h-48 w-full bg-gradient-to-br from-primary via-primary-2 to-accent sm:h-60" aria-hidden />}
         <div className="absolute inset-x-3 top-3 flex justify-between">
           <button type="button" onClick={() => nav(-1)} aria-label={tc('actions.back')} className="grid h-11 w-11 place-items-center rounded-full bg-black/45 text-white hover:bg-black/60"><ArrowLeft size={22} aria-hidden /></button>
           <button type="button" onClick={() => void share()} aria-label={tc('actions.share')} className="grid h-11 w-11 place-items-center rounded-full bg-black/45 text-white hover:bg-black/60"><Share2 size={20} aria-hidden /></button>
